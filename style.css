@@ -54,7 +54,7 @@ body.dark header .cta{background:var(--cream);color:var(--ink)}
   .chap p{margin-top:14px}.hint{margin-top:16px}
   header{padding:16px 20px;gap:10px}.cta{padding:12px 16px;font-size:14px}.langs button{min-width:34px}
 }
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.acts .cta{pointer-events:auto}.acts{align-items:center}.acts .big{font-size:17px;padding:17px 28px}.acts .mail{pointer-events:auto;color:inherit;font-weight:600;font-size:17px;padding:12px 8px;text-underline-offset:5px;text-decoration-thickness:2px}.acts .mail:hover{color:var(--cherry)}.chap small{display:block;margin-top:30px;font-size:14px;font-weight:500;opacity:.8}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.acts .cta{pointer-events:auto}.acts{align-items:center}.acts .big{font-size:17px;padding:17px 28px}.acts .mail{appearance:none;background:none;border:0;font-family:inherit;cursor:pointer;pointer-events:auto;color:inherit;font-weight:600;font-size:17px;padding:12px 8px;text-underline-offset:5px;text-decoration-thickness:2px}.acts .mail:hover{color:var(--cherry)}.chap small{display:block;margin-top:30px;font-size:14px;font-weight:500;opacity:.8}
 @media (max-width:480px){header .cta{display:none}.acts{margin-top:16px}.acts .big{font-size:16px;padding:15px 22px}.acts .mail{font-size:15px;padding-left:2px}.chap small{margin-top:14px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 body.nogl{background:#e9a594}
@@ -71,3 +71,5 @@ body.nogl #track,body.nogl #loader{display:none}
 #medir.fin{inset:12px;margin:auto;width:min(400px,calc(100% - 24px));height:max-content;max-height:calc(100% - 24px);overflow:auto;padding:18px;pointer-events:auto}
 #medir b{font-size:20px}#medir p{margin:4px 0 8px;font-weight:500}#medir table{width:100%;border-collapse:collapse}#medir td,#medir th{text-align:right;padding:4px 0;border-top:1px solid rgba(255,244,232,.18)}#medir td:first-child,#medir th:first-child{text-align:left}#medir .mal{color:#ffb3a0}
 #medir small{display:block;margin:10px 0;font-weight:500;overflow-wrap:anywhere}#medir button{font:inherit;color:#3b0a14;background:#fff4e8;border:0;border-radius:99px;padding:12px 20px}
+.acts .mail{font-size:15px;font-weight:500}.acts .mail b{font-weight:600;text-decoration:underline;text-underline-offset:4px}
+header .cta{transition:background .2s,opacity .35s,visibility .35s}body.end header .cta{opacity:0;visibility:hidden}
