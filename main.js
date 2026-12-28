@@ -402,7 +402,7 @@ function fallPos(p){const u=seg(p,3.4,3.53),b=seg(p,3.53,3.565),b2=seg(p,3.565,3
 const sky=worlds.sky;scene.add(sky.wall,sky.clouds,sky.puffs);sky.wall.position.copy(C);phone.add(sky.flame);sky.flame.position.set(0,-1.9,-.09);
 // La segunda taza: la tuya
 const cup2=new THREE.Group(),cu2={uT:cu.uT,uHit:{value:-1},uHit2:{value:-1},uArt:{value:0},uSwirl:{value:0}};
-const glaze2=mkGlaze('#a8152f'),cof2=mesh(cg,mkCoffee(cu2),false);
+const glaze2=mkGlaze('#8fbfe0'),cof2=mesh(cg,mkCoffee(cu2),false);
 {const b=mesh(cup.userData.body,glaze2),h=mesh(cup.userData.handle,glaze2),sa=mesh(cup.userData.saucer,glaze);b.position.y=h.position.y=.075;h.rotation.y=-.75;cup2.add(b,h,sa,cof2);cup2.position.copy(QC);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,opacity:.6,depthWrite:false}));m.scale.set(4.1,1,4.1);m.position.set(.12,.004,.1);m.renderOrder=1;cup2.add(m)}
 scene.add(cup2);
