@@ -1,9 +1,27 @@
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url(fonts/bricolage-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url(fonts/bricolage-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 :root{--ink:#3b0a14;--cream:#fff4e8;--cherry:#a5122c}
 *{box-sizing:border-box}
 html{background:#e9a594}
 body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 #stage{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;display:block}
-#track{height:3740vh}
+#track{height:3740vh} /* 4,08 tramos: el recorrido no se alarga al añadir Asoma */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #loader{position:fixed;inset:0;z-index:5;background:#e9a594;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
 #loader i{width:34px;height:34px;border-radius:50%;background:var(--cherry);animation:drop .7s cubic-bezier(.5,0,.9,.6) infinite alternate}
@@ -43,3 +61,9 @@ body.nogl{background:#e9a594}
 body.nogl .c9{color:var(--ink)}
 body.nogl .chap{position:static;opacity:1;visibility:visible;width:auto;padding:90px 24px 0;color:var(--ink)}
 body.nogl #track,body.nogl #loader{display:none}
+.proj{display:flex;align-items:center;gap:14px;margin-bottom:22px;line-height:1.2}
+.proj img{border-radius:12px;display:block}
+.proj b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.proj span{font-size:15px;font-weight:500}
+@media (max-aspect-ratio:1/1){.proj{margin-bottom:12px;gap:11px}.proj img{width:42px;height:42px;border-radius:10px}.proj b{font-size:17px}.proj span{font-size:14px}}
+@media (min-aspect-ratio:1/1){.chap.c10 h2{max-width:4.6em}}

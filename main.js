@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
-import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=1';
+import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=2';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ───────── Textos ───────── */
 const T = {
-  es:{cta:'Cuéntame tu idea',h1:'Apps pequeñas, ideas dulces.',p1:'Diseño y desarrollo apps a medida para iPhone y Android.',hint:'Sigue la cereza',h2:'Todo empieza con un café.',p2:'Me cuentas tu idea y lo que de verdad importa. Gratis y sin compromiso.',h3:'Luego, un trazo.',p3:'Dibujamos las pantallas juntos y recibes un precio claro, sin sorpresas.',h4:'Y el papel cobra vida.',p4:'Ves tu app en tu propio móvil desde muy pronto, y la ajustamos sobre la marcha.',h5:'¿Y dentro? Lo que quieras.',p5:'Una app puede ser muchos mundos. Aquí van unos ejemplos.',h6:'Tu tienda, en el bolsillo.',p6:'Apps a medida para tu tienda, tu café o tu marca: fáciles de usar y agradables de abrir.',h7:'Tu barrio, en un mapa.',p7:'Mapas propios, rutas a pie y un aviso discreto al pasar cerca de un lugar que importa.',h8:'Un museo que habla tu idioma.',p8:'Apps para turistas y público internacional, en todos los idiomas que necesites.',h9:'Tu evento, siempre a mano.',p9:'El programa, el plano y los avisos de tu festival, en el móvil de cada asistente.',h10:'Esta ya existe.',p10:'Miette reúne en un mapa los panes y pasteles premiados de París, en 8 idiomas y con dos mascotas propias.',see:'Ver Miette',h11:'Lista para despegar.',p11:'Fichas, capturas, formularios de privacidad y revisión: llevo tu app hasta la App Store y Google Play.',h12:'Y la cuido para que crezca.',p12:'Móviles nuevos, versiones nuevas del sistema, ideas nuevas: tu app sigue funcionando y creciendo.',h13:'¿Y la tuya?',p13:'El próximo café es contigo. La primera charla es gratis y sin compromiso, y suelo responder en menos de dos días.',foot:'© 2026 Cerise Labs · Hecho con paciencia, café y cerezas.'},
-  en:{cta:'Tell me your idea',h1:'Small apps, sweet ideas.',p1:'I design and build custom iPhone and Android apps.',hint:'Follow the cherry',h2:'It all starts with a coffee.',p2:'You tell me your idea and what really matters. Free and without commitment.',h3:'Then, a line.',p3:'We draw the screens together and you get a clear price, with no surprises.',h4:'And paper comes to life.',p4:'You see your app on your own phone very early, and we adjust as we go.',h5:'And inside? Anything you like.',p5:'An app can be many worlds. Here are a few examples.',h6:'Your shop, in a pocket.',p6:'Custom apps for your shop, your café or your brand: easy to use and a pleasure to open.',h7:'Your neighbourhood, on a map.',p7:'Custom maps, walking routes and a gentle alert when someone passes a place that matters.',h8:'A museum that speaks your language.',p8:'Apps for tourists and international visitors, in every language you need.',h9:'Your event, always at hand.',p9:'The programme, the map and the alerts for your festival, on every visitor’s phone.',h10:'This one is real.',p10:'Miette puts the award-winning breads and pastries of Paris on one map, in 8 languages and with two mascots of its own.',see:'See Miette',h11:'Ready for lift-off.',p11:'Store listings, screenshots, privacy forms and review: I take your app all the way to the App Store and Google Play.',h12:'And I help it keep growing.',p12:'New phones, new system versions, new ideas: your app keeps working and keeps growing.',h13:'And yours?',p13:'The next coffee is with you. The first chat is free, with no commitment, and I usually answer within two days.',foot:'© 2026 Cerise Labs · Made with patience, coffee and cherries.'},
-  fr:{cta:'Parlez-moi de votre idée',h1:'Des petites apps, des idées gourmandes.',p1:'Je conçois et développe des apps iPhone et Android sur mesure.',hint:'Suivez la cerise',h2:'Tout commence par un café.',p2:'Vous me racontez votre idée et ce qui compte vraiment. Gratuit et sans engagement.',h3:'Puis, un trait.',p3:'On dessine les écrans ensemble et vous recevez un prix clair, sans surprise.',h4:'Et le papier prend vie.',p4:'Vous voyez votre app sur votre téléphone très tôt, et on ajuste au fur et à mesure.',h5:'Et dedans ? Tout ce que vous voulez.',p5:'Une app peut être plusieurs mondes. En voici quelques exemples.',h6:'Votre boutique, dans la poche.',p6:'Des apps sur mesure pour votre boutique, votre café ou votre marque : simples à utiliser, agréables à ouvrir.',h7:'Votre quartier, sur une carte.',p7:'Des cartes à votre image, des balades à pied et une alerte discrète près des lieux qui comptent.',h8:'Un musée qui parle votre langue.',p8:'Des apps pour les touristes et le public international, dans toutes les langues qu’il vous faut.',h9:'Votre événement, à portée de main.',p9:'Le programme, le plan et les alertes de votre festival, sur le téléphone de chaque visiteur.',h10:'Celle-ci existe déjà.',p10:'Miette réunit sur une carte les pains et pâtisseries primés de Paris, en 8 langues et avec deux mascottes bien à elle.',see:'Voir Miette',h11:'Prête à décoller.',p11:'Fiches, captures d’écran, formulaires de confidentialité et validation : j’emmène votre app jusqu’à l’App Store et Google Play.',h12:'Et j’en prends soin.',p12:'Nouveaux téléphones, nouvelles versions du système, nouvelles idées : votre app continue de fonctionner et de grandir.',h13:'Et la vôtre ?',p13:'Le prochain café est avec vous. Le premier échange est gratuit et sans engagement, et je réponds en général sous deux jours.',foot:'© 2026 Cerise Labs · Fait avec patience, café et cerises.'}
+  es:{cta:'Cuéntanos tu idea',h1:'Apps pequeñas, ideas dulces.',p1:'Cerise Labs diseña y desarrolla apps a medida para iPhone y Android.',hint:'Sigue la cereza',h2:'Todo empieza con un café.',p2:'Cuéntanos tu idea y lo que de verdad importa. Gratis y sin compromiso.',h3:'Luego, un trazo.',p3:'Cerise Labs dibuja las pantallas contigo y te da un precio claro, sin sorpresas.',h4:'Y el papel cobra vida.',p4:'Ves tu app en tu propio móvil desde muy pronto, y la ajustamos sobre la marcha.',h5:'¿Y dentro? Lo que quieras.',p5:'Una app puede ser muchos mundos. Aquí van unos ejemplos.',h6:'Tu tienda, en el bolsillo.',p6:'Apps a medida para tu tienda, tu café o tu marca: fáciles de usar y agradables de abrir.',h7:'Tu barrio, en un mapa.',p7:'Mapas propios, rutas a pie y un aviso discreto al pasar cerca de un lugar que importa.',h8:'Un museo que habla tu idioma.',p8:'Apps para turistas y público internacional, en todos los idiomas que necesites.',h9:'Tu evento, siempre a mano.',p9:'El programa, el plano y los avisos de tu festival, en el móvil de cada asistente.',h10:'París, miga a miga.',p10:'Los panes y pasteles premiados de París, reunidos en un mapa. En 8 idiomas y con dos mascotas que abren el apetito.',see:'Ver Miette',h11:'Lista para despegar.',p11:'Fichas, capturas, formularios de privacidad y revisión: Cerise Labs lleva tu app hasta la App Store y Google Play.',h12:'Y la cuidamos para que crezca.',p12:'Móviles nuevos, versiones nuevas del sistema, ideas nuevas: tu app sigue funcionando y creciendo.',h13:'¿Y la tuya?',p13:'El próximo café es contigo. La primera charla es gratis y sin compromiso, y solemos responder en menos de dos días.',foot:'© 2026 Cerise Labs · Hecho con paciencia, café y cerezas.',by:'Una app de Cerise Labs',hA:'Estás lejos. Tu foto, no.',pA:'Haces una foto y aparece en el marco de quienes más quieres. No tienen que tocar nada. Y si les encanta, te vuelve un corazón.'},
+  en:{cta:'Tell us your idea',h1:'Small apps, sweet ideas.',p1:'Cerise Labs designs and builds custom iPhone and Android apps.',hint:'Follow the cherry',h2:'It all starts with a coffee.',p2:'Tell us your idea and what really matters. Free and without commitment.',h3:'Then, a line.',p3:'Cerise Labs draws the screens with you and gives you a clear price, with no surprises.',h4:'And paper comes to life.',p4:'You see your app on your own phone very early, and we adjust as we go.',h5:'And inside? Anything you like.',p5:'An app can be many worlds. Here are a few examples.',h6:'Your shop, in a pocket.',p6:'Custom apps for your shop, your café or your brand: easy to use and a pleasure to open.',h7:'Your neighbourhood, on a map.',p7:'Custom maps, walking routes and a gentle alert when someone passes a place that matters.',h8:'A museum that speaks your language.',p8:'Apps for tourists and international visitors, in every language you need.',h9:'Your event, always at hand.',p9:'The programme, the map and the alerts for your festival, on every visitor’s phone.',h10:'Paris, crumb by crumb.',p10:'The award-winning breads and pastries of Paris, all on one map. In 8 languages, with two mascots that make you hungry.',see:'See Miette',h11:'Ready for lift-off.',p11:'Store listings, screenshots, privacy forms and review: Cerise Labs takes your app all the way to the App Store and Google Play.',h12:'And we help it keep growing.',p12:'New phones, new system versions, new ideas: your app keeps working and keeps growing.',h13:'And yours?',p13:'The next coffee is with you. The first chat is free, with no commitment, and we usually answer within two days.',foot:'© 2026 Cerise Labs · Made with patience, coffee and cherries.',by:'An app by Cerise Labs',hA:'You’re far away. Your photo isn’t.',pA:'Take a photo and it appears in the frame of the people you love most. They don’t have to touch a thing. And if they love it, a heart comes back to you.'},
+  fr:{cta:'Parlez-nous de votre idée',h1:'Des petites apps, des idées gourmandes.',p1:'Cerise Labs conçoit et développe des apps iPhone et Android sur mesure.',hint:'Suivez la cerise',h2:'Tout commence par un café.',p2:'Racontez-nous votre idée et ce qui compte vraiment. Gratuit et sans engagement.',h3:'Puis, un trait.',p3:'Cerise Labs dessine les écrans avec vous et vous donne un prix clair, sans surprise.',h4:'Et le papier prend vie.',p4:'Vous voyez votre app sur votre téléphone très tôt, et nous ajustons au fur et à mesure.',h5:'Et dedans ? Tout ce que vous voulez.',p5:'Une app peut être plusieurs mondes. En voici quelques exemples.',h6:'Votre boutique, dans la poche.',p6:'Des apps sur mesure pour votre boutique, votre café ou votre marque : simples à utiliser, agréables à ouvrir.',h7:'Votre quartier, sur une carte.',p7:'Des cartes à votre image, des balades à pied et une alerte discrète près des lieux qui comptent.',h8:'Un musée qui parle votre langue.',p8:'Des apps pour les touristes et le public international, dans toutes les langues qu’il vous faut.',h9:'Votre événement, à portée de main.',p9:'Le programme, le plan et les alertes de votre festival, sur le téléphone de chaque visiteur.',h10:'Paris, miette par miette.',p10:'Les pains et pâtisseries primés de Paris, réunis sur une carte. En 8 langues, avec deux mascottes qui mettent en appétit.',see:'Voir Miette',h11:'Prête à décoller.',p11:'Fiches, captures d’écran, formulaires de confidentialité et validation : Cerise Labs emmène votre app jusqu’à l’App Store et Google Play.',h12:'Et nous en prenons soin.',p12:'Nouveaux téléphones, nouvelles versions du système, nouvelles idées : votre app continue de fonctionner et de grandir.',h13:'Et la vôtre ?',p13:'Le prochain café est avec vous. Le premier échange est gratuit et sans engagement, et nous répondons en général sous deux jours.',foot:'© 2026 Cerise Labs · Fait avec patience, café et cerises.',by:'Une app de Cerise Labs',hA:'Vous êtes loin. Pas votre photo.',pA:'Vous prenez une photo et elle apparaît dans le cadre de ceux que vous aimez. Ils n’ont rien à toucher. Et si elle leur plaît, un cœur vous revient.'}
 };
 function setLang(l){
   document.documentElement.lang=l;
@@ -373,7 +373,7 @@ function posePencil(p){
 }
 
 /* ───────── Escena 2: el móvil se tumba, la cereza cae en la pantalla y brotan los mundos ───────── */
-const END=3.74,SC2=2.64,I=new V3(7,1.35,1.9),TR=[[1.44,1.57],[1.76,1.89],[2.06,2.19],[2.38,2.5]],ACT=[[1.275,1.425],[1.585,1.745],[1.905,2.05],[2.205,2.365],[2.515,SC2]];
+const SH=.34,END=3.74+SH,SC2=2.64+SH,I=new V3(7,1.35,1.9),TR=[[1.44,1.57],[1.76,1.89],[2.06,2.19],[2.38,2.5],[2.38+SH,2.5+SH]],ACT=[[1.275,1.425],[1.585,1.745],[1.905,2.05],[2.205,2.365],[2.515,2.705],[2.515+SH,SC2]];
 const FRONT=1.2;let yawBase=-.42; // la cereza espera delante y la isla gira: lo que pasa por ella se transforma
 const worlds=createWorlds({patch,phys,phone,FW,FH,FR,fontsReady:document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})});
 const spot1=new THREE.PointLight('#ff4f8a',0,4,1.8),spot2=new THREE.PointLight('#ffc56e',0,4,1.8);spot1.position.set(-.8,.8,.35);spot2.position.set(1.1,.7,.25);worlds.root.add(spot1,spot2);
@@ -383,6 +383,7 @@ const MOOD=[
  {bg:'#a9d8e8',tb:'#7fc0d6',so:[-3,12,6.5],sc:'#fff6e8',si:4.2,hs:'#eef9ff',hg:'#7fb8cc',hi:1.0,en:.6,ri:.4},
  {bg:'#d9bbe6',tb:'#c39ad6',so:[-9.5,6.8,6],sc:'#ffd2a0',si:4.8,hs:'#f6e8ff',hg:'#b68ac9',hi:.85,en:.6,ri:.7},
  {bg:'#33102f',tb:'#4a173c',so:[6,10,-3.5],sc:'#e0b4e8',si:1.7,hs:'#b07ab8',hg:'#4a1636',hi:.55,en:.24,ri:.3},
+ {bg:'#c3dcc4',tb:'#9cc3a4',so:[-8.5,8,6.5],sc:'#ffe0ae',si:4.5,hs:'#fff6e2',hg:'#8fb596',hi:.92,en:.62,ri:.5},
  {bg:'#fbc6cb',tb:'#f3a5ae',so:[-6,10.5,7],sc:'#fff0de',si:4.2,hs:'#fff2ee',hg:'#eda0aa',hi:.95,en:.68,ri:.5},
  {bg:'#bfe4d2',tb:'#e08f7b',so:[-6,9,8],sc:'#fff1da',si:4.0,hs:'#ffffff',hg:'#9fd0b8',hi:1.05,en:.68,ri:.5},
  {bg:'#f7ab94',tb:'#e08f7b',so:[-6,9,8],sc:'#ffe2bf',si:4.6,hs:'#ffe9d8',hg:'#d98a74',hi:.95,en:.78,ri:.55}
@@ -421,8 +422,8 @@ function poseLaunch(p,t){
 const iconPt=(x,y,z)=>sky.wall.localToWorld(sky.icon.localToWorld(new V3(x,y,z)).sub(sky.wall.position));
 function poseCherry3(p,t){
   const idle=reduce?0:t,m=seg(p,2.968,3.02);let sc=.3,spin,tilt=0;
-  const from=toWorld(ROLE[4].f(1)),k=ss(seg(p,2.67,2.77));
-  if(p<3){const top=phone.localToWorld(new V3(0,1.915+.02+.27/phone.scale.y,-.09));cP.lerpVectors(from,top,k);cP.y+=1.3*4*k*(1-k)*(p<2.77?1:0);sc=mix(ROLE[4].r,.3,k);spin=1.5+k*8;tilt=.25*(1-k)+.05*Math.sin(idle*1.3)*k+.04*Math.sin(idle*37)*seg(p,2.775,2.8)*(1-seg(p,2.94,2.97))}
+  const from=toWorld(ROLE[5].f(1)),k=ss(seg(p,2.67,2.77));
+  if(p<3){const top=phone.localToWorld(new V3(0,1.915+.02+.27/phone.scale.y,-.09));cP.lerpVectors(from,top,k);cP.y+=1.3*4*k*(1-k)*(p<2.77?1:0);sc=mix(ROLE[5].r,.3,k);spin=1.5+k*8;tilt=.25*(1-k)+.05*Math.sin(idle*1.3)*k+.04*Math.sin(idle*37)*seg(p,2.775,2.8)*(1-seg(p,2.94,2.97))}
   if(p>=2.985){sky.wall.updateMatrixWorld(true);const q=ss(seg(p,2.99,3.045)),f=sky.icon.getWorldPosition(new V3());const top=new V3(f.x,f.y+.68,f.z),fr=new V3(f.x,f.y-.07,f.z+.36);cP.lerpVectors(top,fr,q);cP.z+=.5*Math.sin(Math.PI*q);sc=mix(.3,.25,q);spin=mix(9.5,12.35,q);tilt=.1*q}
   if(p>3.33){const d=ss(seg(p,3.355,3.4)),w=Math.sin(seg(p,3.33,3.37)*18)*.16*(1-d);tilt=.1+w;if(p<3.4){cP.lerp(OFF,d);cP.y+=.16*Math.sin(Math.PI*d);sc=mix(.25,CR,d)}
     else{cP.copy(fallPos(p));sc=CR;const u=seg(p,3.4,3.565);spin=12.35+u*4;tilt=mix(.1,Math.PI*4+.34,ss(u))}}
@@ -435,20 +436,21 @@ function poseFinale(p,t){
   const on=p>3.42;cup2.visible=on;stream.visible=false;steam.forEach(m=>m.visible=p>3.5);if(!on)return;
   const f=seg(p,3.565,3.67),lv=mix(.16,1.16,Math.pow(f,.8)),head=seg(p,3.545,3.57),tail=seg(p,3.665,3.685);
   cof2.visible=f>0;cof2.position.y=.075+lv;const cs=(cupR(lv)-.074)/COFR;cof2.scale.set(cs,1,cs);
-  const pour=head>0&&tail<1;cu2.uHit.value=pour&&head>=1?.16+.12*((reduce?0:t*.9)%1):p>=3.685?.3+seg(p,3.685,END)*1.3:-1;
+  const pour=head>0&&tail<1;cu2.uHit.value=pour&&head>=1?.16+.12*((reduce?0:t*.9)%1):p>=3.685?.3+seg(p,3.685,3.74)*1.3:-1;
   if(pour){const y0=.075+lv-.03,Y=9;const bot=mix(Y,y0,head*head),top=mix(Y,y0,tail*tail);stream.visible=true;stream.position.set(QC.x,bot,QC.z);stream.scale.set(1,Math.max(.001,top-bot),1);stream.rotation.y=reduce?0:t*7}
   steamM.uniforms.o.value=ss(seg(p,3.56,3.7));steam.forEach((m,i)=>{m.lookAt(camera.position.x,m.position.y,camera.position.z)});
 }
 /* Lo que había en la mesa se hunde en ella */
 const props=scene.children.filter(o=>o.isMesh||o.isGroup||o.isInstancedMesh).filter(o=>![table,PAPER,cherry,cBlob,crown,cup2,stream,sky.wall,sky.clouds,sky.puffs,...steam].includes(o)).concat(PAPER.children.filter(o=>o!==phone&&o!==pencil)).map(o=>({o,y:o.position.y,op:o.material?.map===blobTex?o.material.opacity:0,d:o.parent===PAPER?1.6:o===drops?4:Math.hypot(o.position.x-I.x,o.position.z-I.z)}));
 function poseIsland(p,t){
-  const back=seg(p,3.34,3.4);props.forEach(({o,y,op,d})=>{const k=ss(seg(p,1.04+d*.007,1.1+d*.007))*(1-back);o.position.y=y-(op?0:2.3)*k;o.visible=k<1;if(op)o.material.opacity=op*(1-k)});
+  const z=p-SH;
+  const back=seg(z,3.34,3.4);props.forEach(({o,y,op,d})=>{const k=ss(seg(p,1.04+d*.007,1.1+d*.007))*(1-back);o.position.y=y-(op?0:2.3)*k;o.visible=k<1;if(op)o.material.opacity=op*(1-k)});
   {const k=ss(seg(p,1.045,1.1))*(1-back);pencil.position.y-=.6*k;pencil.visible=k<1}
   const k=eio(seg(p,1.03,1.17)),bob=reduce?0:Math.sin(t*.8)*.025;
-  [...parts,isl].forEach((g,i)=>{const m=p<2?1-ss(seg(p,1.04+i*.006,1.09+i*.006)):Math.max(0,back1(seg(p,2.715+i*.005,2.765+i*.005)));if(g===isl)g.scale.setScalar(Math.max(m,1e-4));else{g.scale.x=g.scale.y=Math.max(m,1e-4);g.scale.z*=Math.max(m,1e-4)}g.visible=m>.001});
-  if(p>1.03)glass.material.emissiveIntensity*=1-ss(seg(p,1.04,1.1))+ss(seg(p,2.75,2.8));
-  worlds.ground.visible=p>1.095&&p<2.75;
-  let yaw=yawBase+.1*Math.sin((p-1.2)*9);for(let i=0;i<4;i++)yaw+=Math.PI*2*eio(seg(p,...TR[i]));
+  [...parts,isl].forEach((g,i)=>{const m=p<2?1-ss(seg(p,1.04+i*.006,1.09+i*.006)):Math.max(0,back1(seg(z,2.715+i*.005,2.765+i*.005)));if(g===isl)g.scale.setScalar(Math.max(m,1e-4));else{g.scale.x=g.scale.y=Math.max(m,1e-4);g.scale.z*=Math.max(m,1e-4)}g.visible=m>.001});
+  if(p>1.03)glass.material.emissiveIntensity*=1-ss(seg(p,1.04,1.1))+ss(seg(z,2.75,2.8));
+  worlds.ground.visible=p>1.095&&z<2.75;
+  let yaw=yawBase+.1*Math.sin((p-1.2)*9);for(let i=0;i<5;i++)yaw+=Math.PI*2*eio(seg(p,...TR[i]));
   if(k>0){
     q1.setFromAxisAngle(UP,yaw).multiply(q2.setFromEuler(eu.set(.02*Math.sin(t*.7)*(reduce?0:1),0,.018*Math.sin(t*.6+1)*(reduce?0:1)))).multiply(flatQ);
     q1.premultiply(q2.copy(PAPER.quaternion).invert());phone.quaternion.slerp(q1,k);
@@ -456,12 +458,12 @@ function poseIsland(p,t){
   }
   worlds.A0.value=FRONT+yawBase;
   const s0=seg(p,1.228,1.345);
-  worlds.W.forEach((w,i)=>{const u=w.u;u.uRad.value=i?0:1;u.uIn.value=i?wipe(p,i-1):1.36*(1-Math.pow(1-s0,1.5));u.uOut.value=i<4?wipe(p,i)*1.0:1.12*seg(p,2.645,2.71);if(i&&p<TR[i-1][0])u.uIn.value=0});
-  let g=worlds.gu,n=0;while(n<4&&p>TR[n][0])n++;
+  worlds.W.forEach((w,i)=>{const u=w.u;u.uRad.value=i?0:1;u.uIn.value=i?wipe(p,i-1):1.36*(1-Math.pow(1-s0,1.5));u.uOut.value=i<5?wipe(p,i)*1.0:1.12*seg(z,2.645,2.71);if(i&&p<TR[i-1][0])u.uIn.value=0});
+  let g=worlds.gu,n=0;while(n<5&&p>TR[n][0])n++;
   if(!n){g.uA.value=0;g.uB.value=1;g.uRad.value=1;g.uW.value=s0>0?1.3*s0:-1}else{g.uA.value=n;g.uB.value=n+1;g.uRad.value=0;g.uW.value=wipe(p,n-1)}
-  if(p>2.645){g.uA.value=5;g.uB.value=0;g.uRad.value=0;g.uW.value=1.1*seg(p,2.645,2.7)}
+  if(z>2.645){g.uA.value=6;g.uB.value=0;g.uRad.value=0;g.uW.value=1.1*seg(z,2.645,2.7)}
   g.uHit.value=p<1.2?-1:seg(p,1.2,1.36)*1.6;
-  if(p>2.64)poseLaunch(p,t);
+  if(z>2.64)poseLaunch(z,t);
   worlds.W[1].route=ss(seg(p,ACT[1][0]+.01,ACT[1][1]-.008));
   phone.updateWorldMatrix(true,false);worlds.root.updateWorldMatrix(false,false);
   worlds.tick(reduce?1:t,p);
@@ -473,6 +475,7 @@ const ROLE=[
  {r:.12,f:u=>{const v=ROUTE[Math.round(worlds.W[1].route*(ROUTE.length-1))];return[v.x,v.y+.125,v.z]},s:u=>-worlds.W[1].route*26},
  {r:.155,f:()=>[-.62,.55,.5],s:u=>u*3},
  {r:.15,f:u=>hop([[-1.4,.36,.3],[-1.0,.36,.12],[-.62,.36,.34],[-.24,.36,.14],[-.7,.36,.3]],u,.5),s:u=>-u*12},
+ {r:.15,f:u=>hop([[-.74,.15,.46],[-.74,.15,.46],[-.2,.15,.52],[.42,.15,.5],[1.3,.4,.3]],u*1.05,.34),s:u=>-u*8},
  {r:.17,f:()=>[.32,.165,.6],s:u=>u*1.5}];
 const toWorld=a=>worlds.root.localToWorld(new V3(...a));
 function poseCherry2(p,t){
@@ -483,10 +486,10 @@ function poseCherry2(p,t){
     const a=ss(seg(p,1.02,1.15)),f=seg(p,1.165,1.205);cP.copy(cherry.position);v1.set(I.x,I.y+2.75+bob*(1-f),I.z);cP.lerp(v1,a);cP.y+=.5*Math.sin(Math.PI*a);cP.y-=f*f*3.2;
     sc=mix(CR,.3,a);spin=23+a*5+p*3;tilt=-.2*(1-a);vis=cP.y>I.y-.25;
   }else{
-    let i=0;while(i<4&&p>(TR[i][0]+TR[i][1])/2)i++;const R=ROLE[i],u=seg(p,...ACT[i]),here=toWorld(R.f(u));sc=R.r;spin=R.s(u);cP.copy(here);
+    let i=0;while(i<5&&p>(TR[i][0]+TR[i][1])/2)i++;const R=ROLE[i],u=seg(p,...ACT[i]),here=toWorld(R.f(u));sc=R.r;spin=R.s(u);cP.copy(here);
     if(i===0&&p<ACT[0][0]){const k=seg(p,1.222,ACT[0][0]);v1.copy(I);v1.y-=.1;cP.lerpVectors(v1,here,ss(k));cP.y+=2.1*4*k*(1-k)*(1-.35*k);cP.z+=1.5*4*k*(1-k);vis=k>0;spin=-6*(1-k)*2;tilt=-6.283*(1-ss(k))}
     if(i>0){const k=ss(seg(p,TR[i-1][1]-.035,ACT[i][0]));if(k<1){cP.lerpVectors(S,here,k);cP.y+=.7*4*k*(1-k);spin+=(1-k)*8;tilt=.3*(1-k)}}
-    if(i<4){const k=ss(seg(p,ACT[i][1],TR[i][0]+.04));if(k>0){cP.lerpVectors(here,S,k);cP.y+=.8*4*k*(1-k);spin-=k*8;sc=mix(R.r,mix(R.r,ROLE[i+1].r,.5),k);tilt=.3*k}}
+    if(i<5){const k=ss(seg(p,ACT[i][1],TR[i][0]+.04));if(k>0){cP.lerpVectors(here,S,k);cP.y+=.8*4*k*(1-k);spin-=k*8;sc=mix(R.r,mix(R.r,ROLE[i+1].r,.5),k);tilt=.3*k}}
   }
   cherry.visible=vis;cherry.position.copy(cP);cherry.scale.setScalar(sc);
   cherry.quaternion.setFromEuler(eu.set(0,spin,tilt+.08*Math.sin(idle*.9),'ZYX'));
@@ -494,17 +497,18 @@ function poseCherry2(p,t){
 }
 let gK=0;const cA=new THREE.Color(),MID=col('#ffdf95');
 function ambience(p,t){
-  const dn=ss(seg(p,3.4,3.5)),lift=p<3.3?flyY(p)-flyY(2.8):fallPos(p).y-I.y,k=ss(seg(p,1.04,1.18))*(1-dn),gk=Math.round(k*24)/24;if(gk!==gK){gK=gk;gobo(gk)}
-  const m=[seg(p,1.205,1.33),...TR.map(([a,b])=>seg(p,a+.01,b+.02)),seg(p,2.82,2.92),seg(p,3.39,3.5)];let i=0;while(i<6&&m[i]>=1)i++;
+  const z=p-SH;
+  const dn=ss(seg(z,3.4,3.5)),lift=z<3.3?flyY(z)-flyY(2.8):fallPos(z).y-I.y,k=ss(seg(p,1.04,1.18))*(1-dn),gk=Math.round(k*24)/24;if(gk!==gK){gK=gk;gobo(gk)}
+  const m=[seg(p,1.205,1.33),...TR.map(([a,b])=>seg(p,a+.01,b+.02)),seg(z,2.82,2.92),seg(z,3.39,3.5)];let i=0;while(i<7&&m[i]>=1)i++;
   const A=MOOD[i],B=MOOD[i+1],w=m[i],e=ss(w),L=(n)=>mix(A[n],B[n],e);
-  tu.tA.value.copy(A.tb);tu.tB.value.copy(B.tb);tu.tR.value=w>=1?90:w<=0?0:.2+46*Math.pow(w,2.4);if(i>4){tu.tA.value.lerp(B.tb,e);tu.tR.value=0}
-  if(i>4){const f=ss(w);BG.lerpColors(A.bg,MID,f);BG.lerp(cA.lerpColors(MID,B.bg,f),f)}else BG.lerpColors(A.bg,B.bg,ss(seg(w,.15,1)));scene.fog.color.copy(BG);
+  tu.tA.value.copy(A.tb);tu.tB.value.copy(B.tb);tu.tR.value=w>=1?90:w<=0?0:.2+46*Math.pow(w,2.4);if(i>5){tu.tA.value.lerp(B.tb,e);tu.tR.value=0}
+  if(i>5){const f=ss(w);BG.lerpColors(A.bg,MID,f);BG.lerp(cA.lerpColors(MID,B.bg,f),f)}else BG.lerpColors(A.bg,B.bg,ss(seg(w,.15,1)));scene.fog.color.copy(BG);
   sun.color.lerpColors(A.sc,B.sc,e);sun.intensity=L('si');fill.color.lerpColors(A.hs,B.hs,e);fill.groundColor.lerpColors(A.hg,B.hg,e);fill.intensity=L('hi');scene.environmentIntensity=L('en');rim.intensity=L('ri');
-  const x0=p>3?FT.x+.4:mix(1.9,4.3,ss(seg(p,.45,.6))),z0=p>3?1.4:.8,IX=mix(I.x,FT.x,p>3.3?ss(seg(p,3.38,3.5)):0);
-  sun.target.position.set(mix(x0,IX,k),mix(0,I.y+lift,k),mix(z0,p>2.9&&p<3.38?0:I.z,k));v1.lerpVectors(A.so,B.so,e);
+  const x0=z>3?FT.x+.4:mix(1.9,4.3,ss(seg(p,.45,.6))),z0=z>3?1.4:.8,IX=mix(I.x,FT.x,z>3.3?ss(seg(z,3.38,3.5)):0);
+  sun.target.position.set(mix(x0,IX,k),mix(0,I.y+lift,k),mix(z0,z>2.9&&z<3.38?0:I.z,k));v1.lerpVectors(A.so,B.so,e);
   sun.position.set(sun.target.position.x+mix(-11.2+(reduce?0:.05*Math.sin(t*.5)),v1.x,k),mix(12.5,I.y+lift+v1.y,k),mix(z0-7.3,I.z+v1.z,k));sun.shadow.normalBias=mix(.045,.022,k);sun.angle=mix(.47,.7,k);sun.penumbra=mix(.6,1,k);table.material.envMapIntensity=L('en')*mix(1,.3,k);tu.tK.value=k;rim.color.lerpColors(A.hs,B.hs,e);finM.uniforms.gl.value=mix(mix(.5,.2,k),.55,ss(seg(p,2.1,2.2))*(1-ss(seg(p,2.38,2.46))));
   const n=ss(seg(p,2.14,2.2))*(1-ss(seg(p,2.38,2.42)));spot1.intensity=n*(2.6+.5*Math.sin(t*3));spot2.intensity=n*2.2;
-  document.body.classList.toggle('dark',p>2.12&&p<2.43);document.body.classList.toggle('busy',p>2.83&&p<3.5);
+  document.body.classList.toggle('dark',p>2.12&&p<2.43);document.body.classList.toggle('busy',z>2.83&&z<3.5);
 }
 
 /* Cámara: un único plano. sx/sy desplazan el sujeto en el encuadre para dejar sitio al texto */
@@ -530,9 +534,10 @@ orb(1.36,-.18,.25,9.2,.74,28,.19,.9);orb(1.44,-.02,.24,8.9,.74,28,.19,.9);orb(1.
 orb(1.6,-.1,.64,9.2,.26,28,.19,.9);orb(1.75,.1,.5,8.5,.34,28,.19,.9);orb(1.825,0,.36,10.8,.6,28,.18,.7);
 orb(1.92,-.14,.22,9.3,.76,28,.19,.9);orb(2.05,.06,.19,8.9,.78,28,.19,.9);orb(2.125,0,.36,10.8,.6,28,.18,.7);
 orb(2.22,-.14,.17,9.9,.92,28,.19,.8);orb(2.37,.06,.22,9.3,.86,28,.19,.8);orb(2.44,0,.36,10.8,.6,28,.18,.7);
-orb(2.54,-.1,.26,9.2,.6,28,.19,.9);orb(SC2,.02,.22,8.8,.62,28,.19,.9);
+orb(2.535,-.1,.2,9.2,.74,28,.19,.9);orb(2.7,.06,.16,8.5,.8,28,.19,.9);orb(2.78,0,.36,10.8,.6,28,.18,.7);
+orb(2.54+SH,-.1,.26,9.2,.6,28,.19,.9);orb(SC2,.02,.22,8.8,.62,28,.19,.9);
 /* Escena 3: la cámara sigue al móvil hasta el cielo y a la cereza de vuelta a la mesa */
-const at=(p,c,t,f,sx,a)=>K.push({p,c,t,f,sx,sy:0,a});
+const at=(p,c,t,f,sx,a)=>K.push({p:p+SH,c,t,f,sx,sy:0,a});
 at(2.735,[I.x-.9,2.9,I.z+12.2],[I.x,2.85,I.z],28,.19,1);
 at(2.8,[I.x-1.3,1.75,I.z+11.8],[I.x,3.15,I.z],28,.19,1);
 for(let p=2.825;p<2.99;p+=.0275){const y=flyY(p-.006)+.35,e=seg(p,2.8,3);at(p,[I.x-1.3+.9*e,Math.max(1.8,y-.9+1.1*e),mix(I.z+11.8,C.z+12.2,e)],[mix(I.x,C.x,e),y,mix(I.z,C.z,e)],28,.19,1)}
@@ -542,7 +547,7 @@ at(3.24,[C.x-.9,C.y+.1,C.z+12.3],[C.x,C.y-.05,C.z],28,.18,.8);
 at(3.36,[C.x-.4,C.y-.1,C.z+11.6],[C.x,C.y-.15,C.z],28,.18,.8);
 for(let p=3.395;p<3.53;p+=.0225){const f=fallPos(p-.006),e=ss(seg(p,3.37,3.55));at(p,[mix(C.x-.4,FT.x+1.6,e),mix(f.y+.3,4.1,ss(seg(p,3.47,3.55))),mix(C.z+11.6,FT.z+11.3,e)],[mix(f.x,FT.x,ss(seg(p,3.47,3.55))),mix(f.y,FT.y,ss(seg(p,3.47,3.55))),mix(f.z,FT.z,e)],mix(28,27,e),mix(.12,.2,e),.9)}
 at(3.56,[FT.x+1.5,4.2,FT.z+11.2],[FT.x,FT.y,FT.z],27,.2,1);
-at(END,[FT.x+.5,3.55,FT.z+10.4],[FT.x,FT.y,FT.z],27,.2,1.2);
+at(3.74,[FT.x+.5,3.55,FT.z+10.4],[FT.x,FT.y,FT.z],27,.2,1.2);
 const flat=K.map(k=>[...k.c,...k.t,k.f,k.sx,k.sy,k.a]);
 const cam=new Float32Array(10);
 function camAt(p){ // Hermite monótono por componente: continuo y sin rebasarse
@@ -599,16 +604,16 @@ const DEV=/^(127\.0\.0\.1|localhost)$/.test(location.hostname); // ayudas de pru
 const goal=()=>DEV&&window.__p!=null?window.__p:DEV&&Q.has('p')?+Q.get('p'):END*cl(scrollY/(document.documentElement.scrollHeight-innerHeight));
 let P=goal();
 function update(p,t){
-  poseCherry(Math.min(p,1),t);cherry.scale.setScalar(CR);posePencil(Math.min(p,1));posePhone(Math.min(p,1),t);poseIsland(p,t);poseFinale(p,t);if(p>2.66)poseCherry3(p,t);else if(p>1.02)poseCherry2(p,t);
+  poseCherry(Math.min(p,1),t);cherry.scale.setScalar(CR);posePencil(Math.min(p,1));posePhone(Math.min(p,1),t);poseIsland(p,t);poseFinale(p-SH,t);if(p-SH>2.66)poseCherry3(p-SH,t);else if(p>1.02)poseCherry2(p,t);
   pu.uTrail.value=p<A.land?0:ss(seg(p,A.land,A.lapEnd))*1.01;
   if(p<1.1){crown.material=liquid;crown.position.set(0,LEVEL+.62,0);crown.scale.setScalar(CS);setCrown(seg(p,A.hit,A.hit+.075))}else{crown.material=milk;crown.scale.setScalar(CS*1.25);crown.position.set(I.x,I.y+.05+.62*1.25,I.z);setCrown(seg(p,1.2,1.265))}setDrops(p<A.hit?0:seg(p,A.hit,A.hit+.115),p<A.out+.004?0:seg(p,A.out+.004,A.out+.1));
   cu.uT.value=reduce?0:t;cu.uHit.value=p<A.hit?-1:seg(p,A.hit,A.hit+.14)*1.5;cu.uHit2.value=p<A.out?-1:seg(p,A.out,A.out+.12)*1.5;
   cu.uArt.value=ss(seg(p,A.art,A.art+.045))*(1-ss(seg(p,A.out-.008,A.out+.012)));cu.uSwirl.value=1-ss(seg(p,A.art,A.art+.07));
   ambience(p,t);
   camAt(p);const por=W/Hh<1;yawBase=por?-1.02:-.42;const wide=cl((W/Hh-1)/.6);
-  camera.position.set(cam[0],cam[1],cam[2]);look.set(cam[3],cam[4],cam[5]);if(por){const d=.42*ss(seg(p,3.42,3.55));look.x-=d;camera.position.x-=d}
+  camera.position.set(cam[0],cam[1],cam[2]);look.set(cam[3],cam[4],cam[5]);if(por){const d=.42*ss(seg(p-SH,3.42,3.55));look.x-=d;camera.position.x-=d}
   const dist=camera.position.distanceTo(look);
-  if(por)camera.position.sub(look).multiplyScalar(mix(mix(1.12,1.42,ss(seg(p,.03,.16)))+.3*ss(seg(p,1.04,1.18))+.16*ss(seg(p,3.42,3.55)),1.05,cl((W/Hh-.45)/.55))).add(look);
+  if(por)camera.position.sub(look).multiplyScalar(mix(mix(1.12,1.42,ss(seg(p,.03,.16)))+.3*ss(seg(p,1.04,1.18))+.16*ss(seg(p-SH,3.42,3.55)),1.05,cl((W/Hh-.45)/.55))).add(look);
   ms.lerp(mouse,.05);camera.position.x+=ms.x*.05*dist;camera.position.y-=ms.y*.035*dist;
   camera.up.set(0,1,0);camera.lookAt(look);camera.fov=cam[6];
   camera.setViewOffset(W,Hh,por?0:-cam[7]*W*mix(.75,1,wide),por?Hh*(cam[7]>.1?.16:.04):cam[8]*Hh,W,Hh);
@@ -629,4 +634,4 @@ function loop(ms0){
   stall=dt>=.09;requestAnimationFrame(loop);
 }
 if(DEV)window.__dbg={scene,camera,renderer,K,flat,update,draw,A,get q(){return quality},get ft(){return slow}};
-renderer.compileAsync(scene,camera).then(()=>{for(const p of[2.7,2.85,2.95,3.03,3.2,3.45,3.6,3.72,.26,.5,.78,.829,.9,1,1.08,1.18,1.23,1.4,1.5,1.7,1.82,1.98,2.12,2.3,2.44,2.6,P]){update(p,0);draw(0)}window.__ready=1;document.body.classList.remove('nogl');document.getElementById('loader').classList.add('done');requestAnimationFrame(loop)}).catch(e=>{document.body.classList.add('nogl');console.error(e)});
+renderer.compileAsync(scene,camera).then(()=>{for(const p of[2.56,2.68,2.95,3.04,3.19,3.29,3.37,3.54,3.79,3.94,4.06,.26,.5,.78,.829,.9,1,1.08,1.18,1.23,1.4,1.5,1.7,1.82,1.98,2.12,2.3,2.44,2.6,P]){update(p,0);draw(0)}window.__ready=1;document.body.classList.remove('nogl');document.getElementById('loader').classList.add('done');requestAnimationFrame(loop)}).catch(e=>{document.body.classList.add('nogl');console.error(e)});
