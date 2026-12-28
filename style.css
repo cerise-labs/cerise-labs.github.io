@@ -73,3 +73,4 @@ body.nogl #track,body.nogl #loader{display:none}
 #medir small{display:block;margin:10px 0;font-weight:500;overflow-wrap:anywhere}#medir button{font:inherit;color:#3b0a14;background:#fff4e8;border:0;border-radius:99px;padding:12px 20px}
 .acts .mail{font-size:15px;font-weight:500}.acts .mail b{font-weight:600;text-decoration:underline;text-underline-offset:4px}
 header .cta{transition:background .2s,opacity .35s,visibility .35s}body.end header .cta{opacity:0;visibility:hidden}
+@media (min-aspect-ratio:1/1){.chap.c3 h2{max-width:4em}}

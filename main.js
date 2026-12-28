@@ -620,7 +620,7 @@ function resize(){
 addEventListener('resize',()=>{if(innerWidth!==W||Math.abs(canvas.clientHeight-Hh)>1)resize()});sun.shadow.mapSize.setScalar(LEVELS[level].sh);renderer.shadowMap.autoUpdate=false;resize();
 
 /* ───────── Bucle ───────── */
-const chaps=[...document.querySelectorAll('.chap')].map(e=>({e,a:+e.dataset.in,b:+e.dataset.out}));
+const chaps=[...document.querySelectorAll('.chap')].map(e=>({e,a:+e.dataset.in,b:+e.dataset.out,v:+(e.dataset.outV??e.dataset.out)}));
 const look=new V3(),mouse=new V2(),ms=new V2();
 if(!reduce&&matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>mouse.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5));
 const DEV=DEV0; // ayudas de prueba, solo en local
@@ -642,7 +642,7 @@ function update(p,t){
   camera.setViewOffset(W,Hh,por?0:-cam[7]*W*mix(.75,1,wide),por?Hh*(cam[7]>.1?.16:.04):cam[8]*Hh,W,Hh);
   camera.updateProjectionMatrix();
   dofM.uniforms.foc.value=camera.position.distanceTo(look);dofM.uniforms.ap.value=cam[9];
-  chaps.forEach(({e,a,b})=>{const o=ss(seg(p,a,a+.03))*(1-ss(seg(p,b,b+.025)));e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';e.style.transform=`translateY(${(1-ss(seg(p,a,a+.03)))*36-ss(seg(p,b,b+.025))*36}px)`});
+  chaps.forEach(({e,a,b,v})=>{if(por)b=v;const o=ss(seg(p,a,a+.03))*(1-ss(seg(p,b,b+.025)));e.style.opacity=o;e.style.visibility=o>.01?'visible':'hidden';e.style.transform=`translateY(${(1-ss(seg(p,a,a+.03)))*36-ss(seg(p,b,b+.025))*36}px)`});
 }
 const pass=(m,rt)=>{quad.material=m;renderer.setRenderTarget(rt);renderer.render(qs,qc)};
 function draw(t){renderer.setRenderTarget(rtS);renderer.render(scene,camera);pass(dofM,rtD);finM.uniforms.tm.value=reduce?0:t%7;pass(finM,null)}
