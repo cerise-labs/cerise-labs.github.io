@@ -67,3 +67,7 @@ body.nogl #track,body.nogl #loader{display:none}
 .proj span{font-size:15px;font-weight:500}
 @media (max-aspect-ratio:1/1){.proj{margin-bottom:12px;gap:11px}.proj img{width:42px;height:42px;border-radius:10px}.proj b{font-size:17px}.proj span{font-size:14px}}
 @media (min-aspect-ratio:1/1){.chap.c10 h2{max-width:4.6em}}
+#medir{position:fixed;z-index:9;left:12px;top:72px;background:#3b0a14;color:#fff4e8;font-size:14px;font-weight:600;padding:9px 14px;border-radius:12px;pointer-events:none}
+#medir.fin{inset:12px;margin:auto;width:min(400px,calc(100% - 24px));height:max-content;max-height:calc(100% - 24px);overflow:auto;padding:18px;pointer-events:auto}
+#medir b{font-size:20px}#medir p{margin:4px 0 8px;font-weight:500}#medir table{width:100%;border-collapse:collapse}#medir td,#medir th{text-align:right;padding:4px 0;border-top:1px solid rgba(255,244,232,.18)}#medir td:first-child,#medir th:first-child{text-align:left}#medir .mal{color:#ffb3a0}
+#medir small{display:block;margin:10px 0;font-weight:500;overflow-wrap:anywhere}#medir button{font:inherit;color:#3b0a14;background:#fff4e8;border:0;border-radius:99px;padding:12px 20px}

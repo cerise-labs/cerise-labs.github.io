@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
-import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=2';
+import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=3';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ───────── Textos ───────── */
@@ -32,7 +32,9 @@ const back=t=>{const c=1.4;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 let _s=7;const rnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};
 const col=h=>new THREE.Color(h);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEV0=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 const Q=new URLSearchParams(location.search);
+const LITE=matchMedia('(pointer:coarse)').matches||innerWidth<800||Q.has('ligera'); // móviles y tabletas: misma escena, menos trabajo
 
 const canvas=document.getElementById('stage');
 let renderer;
@@ -52,8 +54,8 @@ float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
 mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+7.1;a*=.5;}return s;}
-float speck(vec3 p,float k){vec3 i=floor(p);float m=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 c=i+vec3(x,y,z);float r=h31(c+3.7);if(r>k){vec3 o=vec3(h31(c+11.),h31(c+23.),h31(c+37.));float d=length(p-c-o);float s=.12+.3*h31(c+51.);m=max(m,1.-smoothstep(s*.7,s,d));}}return m;}`;
+${LITE?'float fbm(vec3 p){return .66*n3(p)+.31*n3(p*2.03+7.1);}':'float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+7.1;a*=.5;}return s;}'}
+float speck(vec3 p,float k){vec3 i=floor(p-.5);float m=0.;for(int x=0;x<=1;x++)for(int y=0;y<=1;y++)for(int z=0;z<=1;z++){vec3 c=i+vec3(x,y,z);float r=h31(c+3.7);if(r>k){vec3 o=vec3(h31(c+11.),h31(c+23.),h31(c+37.));float d=length(p-c-o);float s=.12+.3*h31(c+51.);m=max(m,1.-smoothstep(s*.7,s,d));}}return m;}`;
 /* Inyecta GLSL en un material físico: color, rugosidad, relieve y emisión a partir de la posición local */
 function patch(mat,{uniforms={},pars='',color='',rough='',normal='',emis='',vpars='',vert='',vnorm=''}){
   mat.onBeforeCompile=s=>{
@@ -108,10 +110,10 @@ const fill=new THREE.HemisphereLight('#ffe9d8','#d98a74',.95);scene.add(fill);
 
 /* ───────── Mesa ───────── */
 const tu={tA:{value:col('#e08f7b')},tB:{value:col('#e08f7b')},tR:{value:0},tO:{value:new V2(7,1.9)},tK:{value:0},tBG:{value:BG}};
-const table=mesh(new THREE.PlaneGeometry(120,120).rotateX(-Math.PI/2),patch(phys({color:'#e08f7b',roughness:.62,clearcoat:.12,clearcoatRoughness:.5}),{
+const table=mesh(new THREE.PlaneGeometry(120,120).rotateX(-Math.PI/2),patch(phys({color:'#e08f7b',roughness:.62,clearcoat:LITE?0:.12,clearcoatRoughness:.5}),{
   uniforms:tu,color:`float td=length(vO.xz-tO)+.7*(fbm(vec3(vO.xz*.9,7.))-.5);diffuseColor.rgb=mix(tB,tA,smoothstep(tR-.12,tR,td));diffuseColor.rgb+=.16*exp(-pow((td-tR+.1)/.22,2.))*step(.05,tR);float fa=tK*smoothstep(3.,12.,length(vO.xz-tO));diffuseColor.rgb*=1.-fa;float tt=fbm(vec3(vO.xz*.55,1.));float tf=fbm(vec3(vO.xz*7.,3.));diffuseColor.rgb*=.9+.2*tt+.07*(tf-.5);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.25+.03,speck(vec3(vO.xz*9.,.5),.93)*.6);`,
   emis:`totalEmissiveRadiance+=tBG*fa;`,
-  rough:`roughnessFactor=clamp(roughnessFactor+.22*(fbm(vec3(vO.xz*3.,9.))-.5),.1,1.);`,
+  rough:LITE?'':`roughnessFactor=clamp(roughnessFactor+.22*(fbm(vec3(vO.xz*3.,9.))-.5),.1,1.);`,
   normal:`normal=bump(normal,fbm(vec3(vO.xz*11.,2.)),.012);`}),false);
 table.material.envMap=scene.environment;table.material.envMapIntensity=.78;scene.add(table);
 /* Sombra de contacto: oscurece donde un objeto toca la mesa */
@@ -178,7 +180,7 @@ const coffee=mesh(cg,coffeeMat,false);coffee.position.y=LEVEL;scene.add(coffee);
 const liquid=patch(phys({color:'#5b230a',roughness:.06,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.7,side:THREE.DoubleSide}),{
   emis:`{float th=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=mix(vec3(.07,.017,.002),vec3(.42,.125,.02),pow(th,1.7));}`});
 /* La corona es líquido de verdad: cientos de gotas que se funden en una sola superficie */
-const CS=1,crown=new MarchingCubes(96,liquid,false,false,90000);
+const CS=1,crown=new MarchingCubes(LITE?76:96,liquid,false,false,90000);
 crown.position.set(0,LEVEL+.62,0);crown.scale.setScalar(CS);crown.castShadow=true;crown.frustumCulled=false;scene.add(crown);
 const FG=Array.from({length:15},(_,i)=>({a:(i+(rnd()-.5)*.7)/15*Math.PI*2,h:mix(.35,1,rnd()),r:mix(.036,.052,rnd()),l:mix(.1,.34,rnd())}));
 const wave=a=>1+.13*Math.sin(a*4+1)+.09*Math.sin(a*7+2);
@@ -186,7 +188,7 @@ const milk=phys({color:'#fff1e2',roughness:.16,clearcoat:1,clearcoatRoughness:.0
 function ball(x,y,z,r){const q=1/(2*CS),R=r*q;crown.addBall(x*q+.5,(y-.62)*q+.5,z*q+.5,R*R*125,45)}
 let ct=-1;
 function setCrown(t){
-  crown.visible=t>0&&t<1;if(!crown.visible||Math.abs(t-ct)<.002)return;ct=t;crown.reset();
+  crown.visible=t>0&&t<1;if(!crown.visible||Math.abs(t-ct)<(LITE?.012:.002))return;ct=t;crown.reset();
   const g=Math.sin(Math.PI*Math.pow(t,.6)),R=mix(.26,.6,Math.pow(t,.55)),H0=.34*g,thin=mix(1,.88,t);
   const rows=Math.max(2,Math.ceil(H0/.034)),n=110;
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,h=H0*wave(a);for(let k=0;k<=rows;k++){const e=k/rows,r=R+.2*e*e*g+.012*Math.sin(a*5+t*6);ball(Math.cos(a)*r,e*h-.03,Math.sin(a)*r,(k===rows?.04:.034)*thin+.008*(1-e))}}
@@ -375,7 +377,7 @@ function posePencil(p){
 /* ───────── Escena 2: el móvil se tumba, la cereza cae en la pantalla y brotan los mundos ───────── */
 const SH=.34,END=3.74+SH,SC2=2.64+SH,I=new V3(7,1.35,1.9),TR=[[1.44,1.57],[1.76,1.89],[2.06,2.19],[2.38,2.5],[2.38+SH,2.5+SH]],ACT=[[1.275,1.425],[1.585,1.745],[1.905,2.05],[2.205,2.365],[2.515,2.705],[2.515+SH,SC2]];
 const FRONT=1.2;let yawBase=-.42; // la cereza espera delante y la isla gira: lo que pasa por ella se transforma
-const worlds=createWorlds({patch,phys,phone,FW,FH,FR,fontsReady:document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})});
+const worlds=createWorlds({patch,phys,phone,FW,FH,FR,lite:LITE,fontsReady:document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})});
 const spot1=new THREE.PointLight('#ff4f8a',0,4,1.8),spot2=new THREE.PointLight('#ffc56e',0,4,1.8);spot1.position.set(-.8,.8,.35);spot2.position.set(1.1,.7,.25);worlds.root.add(spot1,spot2);
 const MOOD=[
  {bg:'#f7ab94',tb:'#e08f7b',so:[-6,10.5,7],sc:'#ffe2bf',si:4.6,hs:'#ffe9d8',hg:'#d98a74',hi:.95,en:.78,ri:.55},
@@ -432,7 +434,7 @@ function poseCherry3(p,t){
 }
 function poseFinale(p,t){
   const sm=p<2.775?0:p<2.95?seg(p,2.775,2.95)*1.05:1.05+seg(p,2.95,3.08)*1.3;
-  sky.tick(reduce?1:t,{wall:p>2.86&&p<3.52?seg(p,2.9,2.99):0,pulse:p<3.05?-1:seg(p,3.05,3.17)*1.3,grow:ss(seg(p,3.12,3.33)),sky:p>2.8&&p<3.54,smoke:sm,flame:back1(seg(p,2.77,2.795))*(1-ss(seg(p,2.945,2.968))),exhaust:b=>{const q=2.775+b*.175;return v1.set(mix(I.x,C.x,seg(q,2.8,2.96)),flyY(q)-2.25,mix(I.z,C.z+1.6,ss(seg(q,2.85,2.97)))).clone()}});
+  sky.tick(reduce?1:t,{wall:p>2.86&&p<3.52?seg(p,2.9,2.99):0,pulse:p<3.05?-1:seg(p,3.05,3.17)*1.3,grow:ss(seg(p,3.12,3.33)),sky:p>2.8&&p<3.54,span:W/Hh<1?1.45:1,eye:p<3.3?Math.min(flyY(p),C.y):fallPos(p).y,smoke:sm,flame:back1(seg(p,2.77,2.795))*(1-ss(seg(p,2.945,2.968))),exhaust:b=>{const q=2.775+b*.175;return v1.set(mix(I.x,C.x,seg(q,2.8,2.96)),flyY(q)-2.25,mix(I.z,C.z+1.6,ss(seg(q,2.85,2.97)))).clone()}});
   const on=p>3.42;cup2.visible=on;stream.visible=false;steam.forEach(m=>m.visible=p>3.5);if(!on)return;
   const f=seg(p,3.565,3.67),lv=mix(.16,1.16,Math.pow(f,.8)),head=seg(p,3.545,3.57),tail=seg(p,3.665,3.685);
   cof2.visible=f>0;cof2.position.y=.075+lv;const cs=(cupR(lv)-.074)/COFR;cof2.scale.set(cs,1,cs);
@@ -583,30 +585,43 @@ const finM=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShad
   vec2 D=vec2((c+d)-(a+b),(a+c)-(b+d));float s=1./(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.03,.006));D=clamp(D*s,-8.,8.)*px;vec3 A=.5*(T(u-D/6.)+T(u+D/6.)),B=A*.5+.25*(T(u-D*.5)+T(u+D*.5));float l=L(B);return(l<mn||l>mx)?A:B;}
  void main(){vec3 c=aa(v);c+=glow(v)*gl;vec2 q=(v-.5)*vec2(min(asp,1.6),1.);c*=1.-.24*smoothstep(.4,1.1,length(q));c=neutral(c*1.12);
   c=mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(h(gl_FragCoord.xy)-.5)*.022;gl_FragColor=vec4(c,1.);}`});
-let W=1,Hh=1,dpr=1,quality=innerWidth<800?1:.82;
+/* Niveles de calidad. Se baja primero lo que menos se nota: desenfoque, luego sombras y al final nitidez.
+   d nitidez · mx tamaño del desenfoque · st paso entre muestras · sh sombras · ev cada cuántas imágenes se rehacen con la escena quieta · aa suavizado */
+const LEVELS=LITE?[
+ {d:1.5,mx:.7,st:2.4,sh:1024,ev:3,aa:2},{d:1.5,mx:.45,st:2.8,sh:1024,ev:3,aa:2},{d:1.5,mx:0,st:3,sh:1024,ev:4,aa:2},
+ {d:1.5,mx:0,st:3,sh:768,ev:5,aa:2},{d:1.25,mx:0,st:3,sh:768,ev:5,aa:2},{d:1,mx:0,st:3,sh:512,ev:6,aa:0}]:[
+ {d:1.312,mx:1,st:1.5,sh:2048,ev:2,aa:4},{d:1.312,mx:.75,st:2.4,sh:2048,ev:2,aa:4},{d:1.312,mx:.45,st:2.8,sh:1024,ev:3,aa:4},
+ {d:1.15,mx:0,st:3,sh:1024,ev:4,aa:4},{d:1,mx:0,st:3,sh:1024,ev:4,aa:0}];
+let W=1,Hh=1,dpr=1,level=DEV0&&Q.has('nivel')?Math.min(LEVELS.length-1,+Q.get('nivel')):0;
+function setLevel(n){
+  const a=LEVELS[level],b=LEVELS[n];level=n;
+  if(a.sh!==b.sh){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(b.sh,b.sh)}
+  if(a.d!==b.d||a.aa!==b.aa)resize();else blur();
+}
+function blur(){const l=LEVELS[level];dofM.uniforms.mx.value=cl(Math.round(Hh*dpr)/64,9,24)*l.mx;dofM.uniforms.stp.value=l.st}
 function resize(){
-  W=innerWidth;Hh=canvas.clientHeight||innerHeight;dpr=Math.min(devicePixelRatio||1,W<800?1.75:1.6)*quality;
+  W=innerWidth;Hh=canvas.clientHeight||innerHeight;dpr=Math.min(devicePixelRatio||1,LEVELS[level].d);
   renderer.setPixelRatio(dpr);renderer.setSize(W,Hh,false);const w=Math.round(W*dpr),h=Math.round(Hh*dpr);
   rtS?.dispose();rtS?.depthTexture?.dispose();rtD?.dispose();
-  rtS=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:quality>.7?4:0,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});
+  rtS=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,samples:LEVELS[level].aa,depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType)});
   rtD=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,depthBuffer:false});
-  dofM.uniforms.tC.value=rtS.texture;dofM.uniforms.tZ.value=rtS.depthTexture;dofM.uniforms.px.value.set(1/w,1/h);dofM.uniforms.mx.value=cl(h/64,9,24);dofM.uniforms.stp.value=quality>.8?1.5:2.4;
+  dofM.uniforms.tC.value=rtS.texture;dofM.uniforms.tZ.value=rtS.depthTexture;dofM.uniforms.px.value.set(1/w,1/h);blur();
   finM.uniforms.tC.value=rtD.texture;finM.uniforms.px.value.set(1/w,1/h);finM.uniforms.asp.value=W/Hh;camera.aspect=W/Hh;
 }
 /* En móvil la barra del navegador aparece y desaparece al hacer scroll: el lienzo mide la pantalla grande y no se rehace */
-addEventListener('resize',()=>{if(innerWidth!==W||Math.abs(canvas.clientHeight-Hh)>1)resize()});resize();
+addEventListener('resize',()=>{if(innerWidth!==W||Math.abs(canvas.clientHeight-Hh)>1)resize()});sun.shadow.mapSize.setScalar(LEVELS[level].sh);renderer.shadowMap.autoUpdate=false;resize();
 
 /* ───────── Bucle ───────── */
 const chaps=[...document.querySelectorAll('.chap')].map(e=>({e,a:+e.dataset.in,b:+e.dataset.out}));
 const look=new V3(),mouse=new V2(),ms=new V2();
 if(!reduce&&matchMedia('(hover:hover)').matches)addEventListener('pointermove',e=>mouse.set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5));
-const DEV=/^(127\.0\.0\.1|localhost)$/.test(location.hostname); // ayudas de prueba, solo en local
+const DEV=DEV0; // ayudas de prueba, solo en local
 const goal=()=>DEV&&window.__p!=null?window.__p:DEV&&Q.has('p')?+Q.get('p'):END*cl(scrollY/(document.documentElement.scrollHeight-innerHeight));
 let P=goal();
 function update(p,t){
   poseCherry(Math.min(p,1),t);cherry.scale.setScalar(CR);posePencil(Math.min(p,1));posePhone(Math.min(p,1),t);poseIsland(p,t);poseFinale(p-SH,t);if(p-SH>2.66)poseCherry3(p-SH,t);else if(p>1.02)poseCherry2(p,t);
   pu.uTrail.value=p<A.land?0:ss(seg(p,A.land,A.lapEnd))*1.01;
-  if(p<1.1){crown.material=liquid;crown.position.set(0,LEVEL+.62,0);crown.scale.setScalar(CS);setCrown(seg(p,A.hit,A.hit+.075))}else{crown.material=milk;crown.scale.setScalar(CS*1.25);crown.position.set(I.x,I.y+.05+.62*1.25,I.z);setCrown(seg(p,1.2,1.265))}setDrops(p<A.hit?0:seg(p,A.hit,A.hit+.115),p<A.out+.004?0:seg(p,A.out+.004,A.out+.1));
+  if(p<1.1){crown.material=liquid;crown.position.set(0,LEVEL+.62,0);crown.scale.setScalar(CS);setCrown(seg(p,A.hit,A.hit+.075))}else{crown.material=milk;crown.scale.setScalar(CS*1.25);crown.position.set(I.x,I.y+.05+.62*1.25,I.z);setCrown(seg(p,1.2,1.265))}if(p<A.hit)drops.visible=false;else if(p<1.15)setDrops(p<A.hit?0:seg(p,A.hit,A.hit+.115),p<A.out+.004?0:seg(p,A.out+.004,A.out+.1));
   cu.uT.value=reduce?0:t;cu.uHit.value=p<A.hit?-1:seg(p,A.hit,A.hit+.14)*1.5;cu.uHit2.value=p<A.out?-1:seg(p,A.out,A.out+.12)*1.5;
   cu.uArt.value=ss(seg(p,A.art,A.art+.045))*(1-ss(seg(p,A.out-.008,A.out+.012)));cu.uSwirl.value=1-ss(seg(p,A.art,A.art+.07));
   ambience(p,t);
@@ -623,15 +638,44 @@ function update(p,t){
 }
 const pass=(m,rt)=>{quad.material=m;renderer.setRenderTarget(rt);renderer.render(qs,qc)};
 function draw(t){renderer.setRenderTarget(rtS);renderer.render(scene,camera);pass(dofM,rtD);finM.uniforms.tm.value=reduce?0:t%7;pass(finM,null)}
-let last=0,slow=0,frames=0,stall=false;
-function loop(ms0){
-  const t=ms0/1000,dt=Math.min(.1,t-last);last=t;
-  P=reduce||DEV&&window.__p!=null?goal():P+(goal()-P)*(1-Math.exp(-dt*5.5));
-  update(P,t);draw(t);
-  // Si el equipo no llega, se baja la resolución en vez de perder fluidez
-  // (los parones sueltos y el límite de 30 imágenes del ahorro de batería no cuentan)
-  if(++frames>60&&!document.hidden&&(dt<.09||stall)){slow=slow*.97+dt*.03;if(slow>.037&&quality>.65){quality-=.18;slow=.016;frames=0;resize()}}
-  stall=dt>=.09;requestAnimationFrame(loop);
+/* Sombras: con la escena quieta no hace falta rehacerlas en cada imagen */
+let shP=-1,shN=0,still=0;const shSun=new V3();
+function shadows(p){
+  if(Math.abs(p-shP)>2e-5||sun.position.distanceToSquared(shSun)>1e-4||++shN>=LEVELS[level].ev){renderer.shadowMap.needsUpdate=true;shP=p;shN=0;shSun.copy(sun.position)}
 }
-if(DEV)window.__dbg={scene,camera,renderer,K,flat,update,draw,A,get q(){return quality},get ft(){return slow}};
-renderer.compileAsync(scene,camera).then(()=>{for(const p of[2.56,2.68,2.95,3.04,3.19,3.29,3.37,3.54,3.79,3.94,4.06,.26,.5,.78,.829,.9,1,1.08,1.18,1.23,1.4,1.5,1.7,1.82,1.98,2.12,2.3,2.44,2.6,P]){update(p,0);draw(0)}window.__ready=1;document.body.classList.remove('nogl');document.getElementById('loader').classList.add('done');requestAnimationFrame(loop)}).catch(e=>{document.body.classList.add('nogl');console.error(e)});
+/* Ajuste automático: apunta a 60 por segundo, o a lo que permita la pantalla (30 en ahorro de batería) */
+let last=0,base=1/60,win=[],calm=30;
+function adapt(dt){
+  if(calm>0){calm--;return}
+  if(dt>.25)return; // parón suelto: aviso del sistema, cambio de pestaña…
+  win.push(dt);if(win.length<40)return;
+  const avg=win.reduce((a,b)=>a+b)/win.length;win=[];
+  if(avg>Math.max(base,1/60)*1.2&&level<LEVELS.length-1){setLevel(level+1);calm=20}
+}
+function loop(ms0){
+  requestAnimationFrame(loop);
+  const t=ms0/1000,raw=t-last,dt=Math.min(.1,raw),g=goal();
+  still=Math.abs(g-P)<2e-5?still+raw:0;
+  if(LITE&&still>2&&raw<1/40)return; // en reposo, el móvil dibuja la mitad: menos calor y batería
+  last=t;P=reduce||DEV&&window.__p!=null?g:P+(g-P)*(1-Math.exp(-dt*5.5));
+  update(P,t);shadows(P);draw(t);
+  if(still<1&&!document.hidden){adapt(raw);meter?.add(P,raw)}else{win=[];calm=Math.max(calm,8)}
+}
+/* ───────── ?medir: resumen de fluidez por escena. No envía nada a ningún sitio ───────── */
+const meter=Q.has('medir')?(()=>{
+  const N=[['Cereza',0],['Café',.2],['Papel',.5],['Móvil',.84],['Entrada',1.05],['Tienda',1.27],['Ciudad',1.5],['Museo',1.82],['Festival',2.12],['Asoma',2.44],['Miette',2.78],['Despegue',3.0],['Muro',3.33],['Caída',3.7],['Final',3.88]],D=N.map(()=>[]);
+  const el=document.createElement('div');el.id='medir';document.body.append(el);let n=0,buf=[],done=false;
+  const gl=renderer.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info'),gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+  const f=a=>Math.round(1/(a.reduce((p,c)=>p+c)/a.length)),worst=a=>Math.round(1/[...a].sort((p,c)=>c-p)[Math.floor(a.length*.05)]);
+  const info=()=>`${innerWidth}×${innerHeight} · x${devicePixelRatio} · pantalla ${Math.round(1/base)}/s · calidad ${LEVELS.length-level}/${LEVELS.length}${LITE?' ligera':''}`;
+  const table=()=>{const rows=N.map(([a],i)=>D[i].length>8?[a,f(D[i]),worst(D[i])]:[a,'–','–']);
+    el.className='fin';el.innerHTML='<b>Fluidez por escena</b><p></p><table><tr><th>Escena</th><th>Media</th><th>Peor momento</th></tr></table><small></small><button type="button">Repetir</button>';
+    el.querySelector('p').textContent=info();el.querySelector('small').textContent='Imágenes por segundo. '+gpu;const tb=el.querySelector('table');
+    rows.forEach(([a,b,c])=>{const tr=tb.insertRow();[a,b,c].forEach(v=>tr.insertCell().textContent=v);if(b<45)tr.className='mal'});
+    el.querySelector('button').onclick=()=>{D.forEach(d=>d.length=0);done=false;el.className='';scrollTo(0,0)}};
+  return{add(p,dt){if(done||dt>.25)return;let i=N.length-1;while(i&&p<N[i][1])i--;D[i].push(dt);buf.push(dt);if(++n%20===0){el.textContent=`${N[i][0]} · ${f(buf)}/s · calidad ${LEVELS.length-level}/${LEVELS.length}`;buf=[]}if(p>END-.015){done=true;table()}}};
+})():null;
+/* Ritmo real de la pantalla, medido sin dibujar nada */
+const cadence=()=>new Promise(ok=>{const a=[];let l=0;const k=n=>{if(l)a.push(n-l);l=n;a.length<24?requestAnimationFrame(k):ok(cl(a.slice(4).sort((x,y)=>x-y)[8]/1000,1/144,1/28))};requestAnimationFrame(k)});
+if(DEV)window.__dbg={scene,camera,renderer,K,flat,update,draw,A,setLevel,LITE,get level(){return level},get base(){return base}};
+renderer.compileAsync(scene,camera).then(()=>{for(const p of[2.56,2.68,2.95,3.04,3.19,3.29,3.37,3.54,3.79,3.94,4.06,.26,.5,.78,.829,.9,1,1.08,1.18,1.23,1.4,1.5,1.7,1.82,1.98,2.12,2.3,2.44,2.6,P]){update(p,0);renderer.shadowMap.needsUpdate=true;draw(0)}window.__ready=1;document.body.classList.remove('nogl');document.getElementById('loader').classList.add('done');cadence().then(b=>{base=b;requestAnimationFrame(loop)})}).catch(e=>{document.body.classList.add('nogl');console.error(e)});

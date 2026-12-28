@@ -9,15 +9,16 @@ const lin=h=>{const c=new THREE.Color(h);return`vec3(${c.r.toFixed(4)},${c.g.toF
 const bk=t=>{const c=1.7;t-=1;return 1+(c+1)*t*t*t+c*t*t};
 
 /* ───────── Geometría ───────── */
+let DET=1;const sg=(n,min=6)=>Math.max(min,Math.round(n*DET)); // en móvil, curvas con menos caras
 export const shape=(w,h,r)=>{const s=new THREE.Shape(),x=w/2-r,y=h/2-r;s.moveTo(0,-h/2);s.absarc(x,-y,r,-PI/2,0);s.absarc(x,y,r,0,PI/2);s.absarc(-x,y,r,PI/2,PI);s.absarc(-x,-y,r,PI,PI*1.5);return s};
-export const slab=(w,h,r,d,b=.018,cs=28)=>{const g=new THREE.ExtrudeGeometry(shape(w-b*2,h-b*2,Math.max(.002,r-b)),{depth:Math.max(.001,d-b*2),bevelThickness:b,bevelSize:b,bevelSegments:cs>12?5:3,curveSegments:cs});g.translate(0,0,b);return g};
+export const slab=(w,h,r,d,b=.018,cs=28)=>{const g=new THREE.ExtrudeGeometry(shape(w-b*2,h-b*2,Math.max(.002,r-b)),{depth:Math.max(.001,d-b*2),bevelThickness:b,bevelSize:b,bevelSegments:DET<1?2:cs>12?5:3,curveSegments:sg(cs,5)});g.translate(0,0,b);return g};
 const tag=(w,h,r,d)=>slab(w,h,r,d,.012,10);
 const box=(w,h,d,r=.02)=>new RoundedBoxGeometry(w,h,d,2,Math.min(r,w*.49,h*.49,d*.49)).translate(0,h/2,0);
 const raw=(w,h,d)=>new THREE.BoxGeometry(w,h,d).translate(0,h/2,0);
-const lathe=(p,seg=28)=>new THREE.LatheGeometry(p.map(a=>new V2(...a)),seg);
-const cyl=(r,h,r2=r,b=.008,sg=24)=>lathe([[0,0],[r-b,0],[r-b*.3,b*.3],[r,b],[r,b*1.6],[r2,h-b*1.6],[r2,h-b],[Math.max(0,r2-b*.3),h-b*.3],[Math.max(0,r2-b),h],[0,h]],sg);
-const ball=(r,s=18)=>new THREE.SphereGeometry(r,s,Math.ceil(s*.7));
-const torus=(R,r,arc=TAU,s=40)=>new THREE.TorusGeometry(R,r,10,s,arc);
+const lathe=(p,seg=28)=>new THREE.LatheGeometry(p.map(a=>new V2(...a)),seg>8?sg(seg,10):seg);
+const cyl=(r,h,r2=r,b=.008,n=24)=>lathe([[0,0],[r-b,0],[r-b*.3,b*.3],[r,b],[r,b*1.6],[r2,h-b*1.6],[r2,h-b],[Math.max(0,r2-b*.3),h-b*.3],[Math.max(0,r2-b),h],[0,h]],n);
+const ball=(r,s=18)=>new THREE.SphereGeometry(r,sg(s,7),Math.ceil(sg(s,7)*.7));
+const torus=(R,r,arc=TAU,s=40)=>new THREE.TorusGeometry(R,r,sg(10),sg(s,10),arc);
 const tube=(pts,r,s=30,rs=8)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>new V3(...a))),s,r,rs);
 const rod=(a,b,r,s=8)=>{const A=new V3(...a),B=new V3(...b),L=A.distanceTo(B);return new THREE.CapsuleGeometry(r,L,4,s).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),B.clone().sub(A).normalize())).translate((A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2)};
 const prism=(w,h,d,b=.012)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(0,h);s.closePath();return new THREE.ExtrudeGeometry(s,{depth:d-b*2,bevelSize:b,bevelThickness:b,bevelSegments:2}).translate(0,b,-d/2+b)};
@@ -253,8 +254,8 @@ const GROUND=`
 const POP=`
  float ordw(vec2 p,float a0,float rad){return mix(fract((atan(p.y+1e-5,p.x+1e-5)-a0)/6.2831853),length(p)/2.1,rad);}`;
 
-export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady}){
-  const uT={value:0},A0={value:0};
+export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
+  DET=lite?.62:1;const uT={value:0},A0={value:0};
   const root=new THREE.Group();root.matrixAutoUpdate=false; // ejes del mundo -> ejes del móvil: x→y, y→z, z→x
   root.matrix.makeBasis(new V3(0,1,0),new V3(0,0,1),new V3(1,0,0)).setPosition(0,0,.034);phone.add(root);
 
@@ -262,9 +263,9 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady}){
     const vpars=`attribute vec3 aPiv;attribute vec4 aFx;varying vec4 vFx;${POP}
      float popS(){float i=clamp((uIn-${ORD}-aFx.x)/.2,0.,1.)-1.;float o=clamp((uOut-ordw(aPiv.xz,uA0,0.))/.07,0.,1.);return max(0.,1.+2.7*i*i*i+1.7*i*i)*(1.-o*o);}`;
     const vert=`vFx=aFx;transformed=aPiv+(transformed-aPiv)*popS();transformed.y+=aFx.w*sin(uT*1.3+aPiv.x*3.);${x.vert||''}`;
-    const m=patch(phys({vertexColors:true,roughness:.46,clearcoat:.35,clearcoatRoughness:.3}),{uniforms:u,vpars,vert,pars:'varying vec4 vFx;',
+    const m=patch(phys({vertexColors:true,roughness:.46,clearcoat:lite?0:.35,clearcoatRoughness:.3}),{uniforms:u,vpars,vert,pars:'varying vec4 vFx;',
       color:`diffuseColor.rgb*=.92+.16*fbm(vO*5.);`+(city?`float lt=vFx.z<0.?1.:smoothstep(vFx.z-.015,vFx.z+.03,uRoute);float lu=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb=mix(mix(vec3(lu),${lin('#dfe9ee')},.62)*.92,diffuseColor.rgb,lt);`:`float lt=1.;`),
-      rough:`roughnessFactor+=.12*(fbm(vO*9.)-.5);`,normal:`normal=bump(normal,fbm(vO*26.),.0012);`,emis:`totalEmissiveRadiance+=vColor*vFx.y*uGlow*lt;`});
+      rough:lite?'':`roughnessFactor+=.12*(fbm(vO*9.)-.5);`,normal:lite?'':`normal=bump(normal,fbm(vO*26.),.0012);`,emis:`totalEmissiveRadiance+=vColor*vFx.y*uGlow*lt;`});
     if(city){const k=m.customProgramCacheKey;m.customProgramCacheKey=()=>'city'+k()}
     const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
     d.onBeforeCompile=s=>{Object.assign(s.uniforms,u);const U=Object.keys(u).map(k=>`uniform float ${k};`).join('');s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>\n${U}${vpars}`).replace('#include <begin_vertex>',`#include <begin_vertex>\n${vert}`)};
@@ -387,9 +388,9 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady}){
     const mat=toy(u,false,{key:'sky',ord:'length(aPiv.xy)/5.6',vert:`{float d=length(aPiv.xy);float w=uPulse*7.-d;transformed.z+=uPulse<0.?0.:-.3*exp(-w*w*2.2)*exp(-d*.28)*step(.3,d);transformed.z+=.03*sin(uT*.9+aPiv.x*1.3+aPiv.y*1.9)*step(.3,d);}`});
     const wall=new THREE.Group(),k=new Kit();let n=0;const bend=x=>.035*x*x;
     for(let j=3;j>=-3;j--)for(let i=-3;i<=5;i++){if(!i&&!j)continue;if(i===-3&&j<1)continue;
-      const x=i*PIT,y=j*PIT,q=(i*5+j*3+60)%PAIR.length,[a,b]=PAIR[q];k.push(x,y,bend(x),-.07*x);k.add(slab(TILE,TILE,.21,.17,.035,14),a);k.push(0,0,.165,0,1,true);SYM[(n++*5+(j+3)*3)%SYM.length](k,b,a);k.pop();k.pop()}
+      const x=i*PIT,y=j*PIT,q=(i*5+j*3+60)%PAIR.length,[a,b]=PAIR[q];k.push(x,y,bend(x),-.07*x);k.add(slab(TILE,TILE,.21,.17,.035,10),a);k.push(0,0,.165,0,1,true);SYM[(n++*5+(j+3)*3)%SYM.length](k,b,a);k.pop();k.pop()}
     k.push(0,0,0);k.add(slab(TILE+.06,TILE+.06,.23,.05,.02,16),'#8fc2aa',0,0,-.03);k.pop();
-    const tiles=k.mesh(mat);wall.add(tiles);
+    const tiles=k.mesh(mat);tiles.castShadow=!lite;wall.add(tiles);
     // La ficha de Cerise: lisa, para que la cereza haga de dibujo
     const icon=new THREE.Mesh(slab(TILE,TILE,.21,.17,.035,20),phys({color:cream,roughness:.32,clearcoat:.8,clearcoatRoughness:.12}));icon.castShadow=icon.receiveShadow=true;wall.add(icon);
     // Ramas que crecen desde la ficha
@@ -409,14 +410,14 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady}){
     const ck=new Kit();for(const q of[-1,1]){ck.add(ball(.078,18),'#b0122c',q*.075,-.27-(q>0?.03:0),.03,{even:1});ck.add(tube([[0,0,0],[q*.03,-.1,.02],[q*.07,-.2-(q>0?.03:0),.03]],.008,10,6),'#6d8234',0,0,0,{even:1})}const cm=inst(mergeOne(ck),phys({vertexColors:true,roughness:.22,clearcoat:1,clearcoatRoughness:.06}),fruits);
     const m4=new M4(),s3=new V3(),q4=new THREE.Quaternion(),e4=new THREE.Euler();
     // Nubes
-    const soft=(()=>{const g=new THREE.IcosahedronGeometry(1,11);g.deleteAttribute('uv');g.deleteAttribute('normal');const h=mergeVertices(g,1e-4),p=h.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.035*Math.sin(v.x*5+1)*Math.sin(v.y*5.5)*Math.sin(v.z*5+2));p.setXYZ(i,v.x,v.y,v.z)}h.computeVertexNormals();return h})();
+    const softG=det=>{const g=new THREE.IcosahedronGeometry(1,det);g.deleteAttribute('uv');g.deleteAttribute('normal');const h=mergeVertices(g,1e-4),p=h.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.035*Math.sin(v.x*5+1)*Math.sin(v.y*5.5)*Math.sin(v.z*5+2));p.setXYZ(i,v.x,v.y,v.z)}h.computeVertexNormals();return h},soft=softG(lite?3:6);
     const cp=new Kit();[[0,0,0,1],[.95,-.16,.1,.72],[-.95,-.2,0,.76],[.25,.42,-.1,.7],[-.45,.28,.25,.6],[1.55,-.32,0,.42],[-1.5,-.36,.1,.46],[.62,.1,.45,.55],[-.7,-.08,.5,.5],[.1,-.3,.6,.55],[-.02,.66,-.1,.5]].forEach(([x,y,z,q],i)=>cp.add(soft,'#ffffff',x,y,z,{s:[q,q*.86,q*.9],even:1}));
     const cg=mergeOne(cp);cg.deleteAttribute('color');const CL=[];
     for(let i=0;i<30;i++){const y=mix(8,15.5,i/29),sd=i%2?1:-1,front=i%5===0;CL.push([7+sd*mix(front?3.4:2.2,8.5,rnd()),y,front?mix(4.5,6.5,rnd()):mix(-7,1.5,rnd()),mix(.45,1.15,rnd())])}
     for(let i=0;i<16;i++)CL.push([1.5+i*.9+rnd()*.5,16.1+rnd()*.7,mix(-3.4,.3,rnd()),mix(.6,1.1,rnd())]);for(let i=0;i<5;i++)CL.push([-2+rnd()*3,18.5+i*1.1,-7-rnd()*3,.8+rnd()*.6]);
     const clouds=new THREE.InstancedMesh(cg,phys({color:'#ffffff',roughness:.9,emissive:'#fff3ea',emissiveIntensity:.3}),CL.length);clouds.frustumCulled=false;clouds.castShadow=false;
     // Humo del despegue
-    const NP=120,puffs=new THREE.InstancedMesh(soft,phys({color:'#fff8f0',roughness:.9,emissive:'#ffe9dc',emissiveIntensity:.26}),NP);puffs.castShadow=true;puffs.frustumCulled=false;
+    const NP=120,puffs=new THREE.InstancedMesh(softG(lite?3:4),phys({color:'#fff8f0',roughness:.9,emissive:'#ffe9dc',emissiveIntensity:.26}),NP);puffs.castShadow=true;puffs.frustumCulled=false;
     const PF=Array.from({length:NP},(_,i)=>({b:i/NP,a:rnd()*TAU,v:.4+rnd(),r:.7+rnd()*.7,w:rnd()*6}));
     // Llama
     const flame=new THREE.Group(),fg=lathe([[0,0],[.13,-.02],[.2,-.14],[.19,-.3],[.11,-.62],[.04,-.86],[0,-.95]],28);
@@ -427,7 +428,7 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady}){
         if(wall.visible){const G=o.grow;br.forEach((b,i)=>b.g.setDrawRange(0,Math.floor(b.N*cl(G*1.15-i*.02))*48));
           const put=(m,L,w,sway)=>{m.visible=G>.01;L.forEach((l,i)=>{const s=bk(seg(G*1.15,l.e*.86+w,l.e*.86+w+.13))*l.s;q4.copy(l.q);if(sway)q4.multiply(new THREE.Quaternion().setFromEuler(e4.set(0,.12*Math.sin(t*1.3+i),.07*Math.sin(t*1.1+i*2))));m4.compose(l.p,q4,s3.setScalar(Math.max(1e-4,s)));m.setMatrixAt(i,m4)});m.instanceMatrix.needsUpdate=true};
           put(lm,leaves,0,1);put(fm,flowers,.08,1);put(cm,fruits,.12,1)}
-        clouds.visible=o.sky;if(o.sky){CL.forEach(([x,y,z,s],i)=>{m4.compose(new V3(x+.25*Math.sin(t*.12+i),y+.05*Math.sin(t*.5+i),z),q4.setFromEuler(e4.set(0,Math.sin(i*7)*.5,0)),s3.set(s,s,s));clouds.setMatrixAt(i,m4)});clouds.instanceMatrix.needsUpdate=true}
+        clouds.visible=o.sky;if(o.sky){let n=0;CL.forEach(([x,y,z,s],i)=>{if(Math.abs(y-o.eye)>(z>3?4.4:6.8)*o.span)return;m4.compose(new V3(x+.25*Math.sin(t*.12+i),y+.05*Math.sin(t*.5+i),z),q4.setFromEuler(e4.set(0,Math.sin(i*7)*.5,0)),s3.set(s,s,s));clouds.setMatrixAt(n++,m4)});clouds.count=n;clouds.instanceMatrix.needsUpdate=true}
         puffs.visible=o.smoke>0&&o.smoke<2.2;if(puffs.visible){PF.forEach((f,i)=>{const a=o.smoke-f.b*1.05,g=cl(a/.5);let s=0;const B=o.exhaust(f.b);if(a>0){s=f.r*(.12+.5*Math.pow(g,.6))*(1-cl((a-.55)/.75));const low=cl(1-(B.y-.6)/2.2),R=mix(.1+.2*f.v,.2,low)+f.v*(mix(.55,2.4,low))*(1-Math.exp(-a*3));s3.set(B.x+Math.cos(f.a)*R,Math.max(.12+s*.5,B.y-(1-low)*a*1.2+low*.35*a*f.v),B.z+Math.sin(f.a)*R*.8)}else s3.set(0,-9,0);m4.compose(s3,q4.setFromEuler(e4.set(f.w+a*2,f.w,0)),new V3().setScalar(Math.max(1e-4,s)));puffs.setMatrixAt(i,m4)});puffs.instanceMatrix.needsUpdate=true}
         flame.visible=o.flame>.01;if(flame.visible){const j=1+.12*Math.sin(t*31)+.08*Math.sin(t*47);flame.scale.set(o.flame*(1+.05*Math.sin(t*39)),o.flame*j,o.flame)}
       }}})();
