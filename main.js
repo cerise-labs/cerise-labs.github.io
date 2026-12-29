@@ -14,7 +14,7 @@ const HOME={en:'/',es:'/es/',fr:'/fr/'},SERV={en:'/services/',es:'/es/servicios/
 function setLang(l){
   document.documentElement.lang=l;
   document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.href='mailto:hello@ceriselabs.app?subject='+encodeURIComponent(T[l].subject));
-  document.title=T[l].title;document.querySelectorAll('[data-serv]').forEach(a=>a.href=SERV[l]);
+  document.title=T[l].title;document.querySelectorAll('[data-serv]').forEach(a=>a.href=SERV[l]);document.querySelectorAll('[data-app]').forEach(a=>a.href='https://parisbakerymap.com'+HOME[l]);
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);
   document.querySelectorAll('[data-lang]').forEach(b=>b.dataset.lang===l?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   try{localStorage.setItem('lang',l)}catch{}
