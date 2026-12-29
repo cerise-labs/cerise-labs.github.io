@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
-import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=5';
+import { createWorlds, slab, shape, ROUTE, pausa } from './mundos.js?v=6';
 import { T, hola } from './textos.js?v=1';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -102,6 +102,7 @@ scene.add(sun,sun.target);
 const rim=new THREE.DirectionalLight('#ffb59c',.55);rim.position.set(7,4,-8);scene.add(rim);
 const fill=new THREE.HemisphereLight('#ffe9d8','#d98a74',.95);scene.add(fill);
 
+await pausa();
 /* ───────── Mesa ───────── */
 const tu={tA:{value:col('#e08f7b')},tB:{value:col('#e08f7b')},tR:{value:0},tO:{value:new V2(7,1.9)},tK:{value:0},tBG:{value:BG}};
 const table=mesh(new THREE.PlaneGeometry(120,120).rotateX(-Math.PI/2),patch(phys({color:'#e08f7b',roughness:.62,clearcoat:LITE?0:.12,clearcoatRoughness:.5}),{
@@ -115,6 +116,7 @@ const blobTex=(()=>{const c=document.createElement('canvas');c.width=c.height=12
 function blob(x,z,sx,sz,o=.6,y=.004){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,opacity:o,depthWrite:false}));m.position.set(x,y,z);m.scale.set(sx,1,sz);m.renderOrder=1;scene.add(m);return m}
 
 /* ───────── Taza y plato ───────── */
+await pausa();
 const mkGlaze=c=>patch(phys({color:c,roughness:.3,clearcoat:.75,clearcoatRoughness:.14,side:THREE.DoubleSide}),{
   color:`float sp=speck(vO*13.,.86);float s2=speck(vO*27.+4.,.9);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.13,.07),max(sp*.72,s2*.5));
    diffuseColor.rgb*=.95+.1*fbm(vO*3.);float rim=smoothstep(1.375,1.43,vO.y+.02*n3(vO*9.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.12,.05),rim*.85);`,
@@ -166,11 +168,13 @@ const mkCoffee=cu=>patch(phys({color:'#1c0803',roughness:.13,clearcoat:1,clearco
    diffuseColor.rgb=mix(diffuseColor.rgb,crema,clamp(cream,0.,1.)*.85);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.44,.2),bub*.6);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.83,.66)*(.93+.12*fbm(vec3(cp*26.,1.))),milk);`,
   rough:`roughnessFactor=mix(roughnessFactor,.42,max(milk,clamp(cream,0.,1.)*.6));`});
+await pausa();
 const coffeeMat=mkCoffee(cu);
 const cg=new THREE.RingGeometry(0,COFR,160,90).rotateX(-Math.PI/2);
 const coffee=mesh(cg,coffeeMat,false);coffee.position.y=LEVEL;scene.add(coffee);
 
 /* ───────── Salpicadura ───────── */
+await pausa();
 const liquid=patch(phys({color:'#5b230a',roughness:.06,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.7,side:THREE.DoubleSide}),{
   emis:`{float th=1.-abs(dot(normal,normalize(vViewPosition)));totalEmissiveRadiance+=mix(vec3(.07,.017,.002),vec3(.42,.125,.02),pow(th,1.7));}`});
 /* La corona es líquido de verdad: cientos de gotas que se funden en una sola superficie */
@@ -192,6 +196,7 @@ function setCrown(t){
     const up=L+f.l*Math.pow(t,.8)*1.5;if(g>.3)ball(c*(rt+.35*(up-L)),h0+up,sn*(rt+.35*(up-L)),f.r*.95*cl((g-.3)*4))});
   crown.update();
 }
+await pausa();
 const ND=120,drops=new THREE.InstancedMesh(new THREE.SphereGeometry(1,20,14),liquid,ND);drops.castShadow=true;drops.frustumCulled=false;scene.add(drops);
 const DD=Array.from({length:ND},(_,i)=>{const second=i>=72,a=second?-.75+rnd()*.95:rnd()*Math.PI*2,v=second?mix(.5,2.3,rnd()):mix(.12,.62,rnd());
   return{second,a,v,vy:second?mix(2,4.2,rnd()):mix(2.1,4.6,rnd()),r:mix(.01,.05,Math.pow(rnd(),2.8)),d:rnd()*.1,r0:second?.2:.5}});
@@ -224,6 +229,7 @@ function cherryGeo(){
   const m=mergeVertices((g.deleteAttribute('uv'),g.deleteAttribute('normal'),g),1e-4);m.computeVertexNormals();
   m.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(m.attributes.position.count*2),2));return m;
 }
+await pausa();
 const skin=patch(phys({color:'#9c0a1e',roughness:.3,clearcoat:1,clearcoatRoughness:.045,envMapIntensity:1.2}),{
   color:`float cv=fbm(vO*2.1);diffuseColor.rgb=mix(vec3(.2,.002,.012),vec3(.62,.012,.03),smoothstep(.2,.75,cv));diffuseColor.rgb*=mix(1.,.35,smoothstep(.72,.5,length(vO))*step(0.,vO.y));
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.22,.13),speck(vO*11.,.84)*.32);`,
@@ -262,6 +268,7 @@ const cBlob=blob(0,0,1,1,.7,.03);
 }
 
 /* ───────── Papel y boceto ───────── */
+await pausa();
 const PAPER=new THREE.Group();PAPER.position.set(5.1,.012,.55);PAPER.rotation.y=-.12;scene.add(PAPER);
 const PW=4.3,PH=5.3,FW=1.85,FH=3.7,FR=.34;
 const E=[ // x,y,w,h,r,color,altura
@@ -280,6 +287,7 @@ strokes.push([[-.3,-1.36],[.26,-1.36],[.14,-1.27],[.26,-1.36],[.14,-1.45]]);
 const wob=(s,k)=>resample(s,.03).map(([x,y],i)=>[x+.011*Math.sin(i*.31+k*2)+.004*Math.sin(i*1.3+k),y+.011*Math.sin(i*.27+k*5)+.004*Math.cos(i*1.1+k)]);
 const wst=strokes.map(wob);
 const penPath=[];wst.forEach((s,k)=>{if(k){const a=wst[k-1].at(-1),b=s[0];for(let i=1;i<7;i++)penPath.push([mix(a[0],b[0],i/7),mix(a[1],b[1],i/7),.22*Math.sin(Math.PI*i/7)])}s.forEach(q=>penPath.push([q[0],q[1],0]))});
+await pausa();
 const S=2048,SX=S/PW*.0+S/PH;// misma escala en ambos ejes
 const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(PW*SX);c.height=S;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,S);g.lineCap=g.lineJoin='round';return[c,g]};
 const PX=([x,y])=>[(x+PW/2)*SX,(PH/2-y)*SX];
@@ -289,6 +297,7 @@ const line=(g,a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(..
 for(let i=0;i<frame.length-1;i++){const f=i/(frame.length-1),w=(.075+.018*Math.sin(i*.13)+.012*Math.sin(i*.41))*SX*(1-.35*f);line(gC,frame[i],frame[i+1],w,'#f00');line(gT,frame[i],frame[i+1],w+14,`rgb(${Math.round(255*(1-f)*.98+3)},0,0)`)}
 {let n=0;for(let i=0;i<penPath.length-1;i++){const a=penPath[i],b=penPath[i+1],f=i/(penPath.length-1);if(a[2]||b[2])continue;line(gC,a,b,.022*SX*(1+.3*Math.sin(i*.2)),'#0f0');line(gT,a,b,.022*SX+10,`rgb(0,${Math.round(255*(1-f)*.98+3)},0)`)}}
 const tx=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t};
+await pausa();
 const pu={uC:{value:tx(cC)},uTm:{value:tx(cT)},uTrail:{value:0},uPen:{value:0},uFade:{value:0}};
 const pg=new THREE.PlaneGeometry(PW,PH,60,70).rotateX(-Math.PI/2),pp=pg.attributes.position;
 for(let i=0;i<pp.count;i++){const x=pp.getX(i)/(PW/2),z=pp.getZ(i)/(PH/2),c=Math.max(0,(x+z*.8)-1.05),d=Math.max(0,(-x-z*.8)-1.2);pp.setY(i,.42*c*c*1.4+.3*d*d*1.6+.006)}pg.computeVertexNormals();
@@ -316,12 +325,14 @@ const penRest={p:new V3(1.72,.1,1.9),q:new THREE.Quaternion().setFromEuler(new T
 const penWrite=new THREE.Quaternion().setFromEuler(new THREE.Euler(.55,0,-.62));
 
 /* ───────── El móvil que nace del boceto ───────── */
+await pausa();
 const phone=new THREE.Group();PAPER.add(phone);
 const fadeMats=[];const fm=o=>{const m=phys({transparent:true,emissive:o.color,emissiveIntensity:0,...o});fadeMats.push(m);return m};
 const shell=mesh(slab(FW+.13,FH+.13,FR+.065,.2,.05),fm({color:'#5c0c1c',roughness:.24,metalness:.35,clearcoat:1,clearcoatRoughness:.08}));shell.position.z=-.19;
 const glass=mesh(slab(FW,FH,FR,.03,.01),fm({color:'#fff3e6',roughness:.34,clearcoat:.7,clearcoatRoughness:.12}));
 phone.add(shell,glass);
 const isl=mesh(slab(.46,.13,.065,.03,.012),fm({color:'#2b060d',roughness:.2,clearcoat:1}));isl.position.set(0,1.71,.02);phone.add(isl);
+await pausa();
 const parts=E.map((e,i)=>{const g=new THREE.Group();const m=mesh(slab(e.w,e.h,e.r,e.z,.022),fm({color:e.c,roughness:.38,clearcoat:.55,clearcoatRoughness:.2}));g.add(m);
   if(e.art){
     const hill=(pts,c,z)=>{const s=new THREE.Shape();s.moveTo(-.58,-.52);s.quadraticCurveTo(-.72,-.52,-.72,-.38);s.lineTo(-.72,pts[0]);s.bezierCurveTo(-.4,pts[1],-.2,pts[2],.05,pts[3]);s.bezierCurveTo(.3,pts[4],.5,pts[5],.72,pts[6]);s.lineTo(.72,-.38);s.quadraticCurveTo(.72,-.52,.58,-.52);const h=mesh(new THREE.ExtrudeGeometry(s,{depth:.03,bevelSize:.012,bevelThickness:.012,bevelSegments:3,curveSegments:24}),fm({color:c,roughness:.45,clearcoat:.3}));h.position.set(0,0,z);h.scale.set(.97,.97,1);g.add(h)};
@@ -371,7 +382,8 @@ function posePencil(p){
 /* ───────── Escena 2: el móvil se tumba, la cereza cae en la pantalla y brotan los mundos ───────── */
 const SH=.34,END=3.74+SH,SC2=2.64+SH,I=new V3(7,1.35,1.9),TR=[[1.44,1.57],[1.76,1.89],[2.06,2.19],[2.38,2.5],[2.38+SH,2.5+SH]],ACT=[[1.275,1.425],[1.585,1.745],[1.905,2.05],[2.205,2.365],[2.515,2.705],[2.515+SH,SC2]];
 const FRONT=1.2;let yawBase=-.42; // la cereza espera delante y la isla gira: lo que pasa por ella se transforma
-const worlds=createWorlds({patch,phys,phone,FW,FH,FR,lite:LITE,fontsReady:document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})});
+await pausa();
+const worlds=await createWorlds({patch,phys,phone,FW,FH,FR,lite:LITE,fontsReady:document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})});
 const spot1=new THREE.PointLight('#ff4f8a',0,4,1.8),spot2=new THREE.PointLight('#ffc56e',0,4,1.8);spot1.position.set(-.8,.8,.35);spot2.position.set(1.1,.7,.25);const spots=new THREE.Group();spots.matrixAutoUpdate=false;spots.add(spot1,spot2); // siempre presentes, aunque apagadas: si el número de luces cambia, la gráfica rehace todos los materiales
 const MOOD=[
  {bg:'#f7ab94',tb:'#e08f7b',so:[-6,10.5,7],sc:'#ffe2bf',si:4.6,hs:'#ffe9d8',hg:'#d98a74',hi:.95,en:.78,ri:.55},
@@ -393,8 +405,10 @@ const C=new V3(7,20.4,0),QC=new V3(-2.5,0,2.3),FT=new V3(-1.62,1.0,1.35);
 const flyY=p=>{const u=Math.pow(seg(p,2.8,2.985),1.45);return I.y+1.95-.16*Math.sin(Math.PI*seg(p,2.755,2.805))+(C.y-I.y-1.95)*u*u*(3-2*u)};
 const REST=new V3(QC.x-.62,.52,QC.z+1.14),OFF=new V3(C.x,C.y-.1,C.z+1.35);
 function fallPos(p){const u=seg(p,3.4,3.53),b=seg(p,3.53,3.565),b2=seg(p,3.565,3.585),o=new V3().lerpVectors(OFF,REST,ss(u));o.y=mix(OFF.y,REST.y,Math.pow(u,1.7))+.55*4*b*(1-b)+.12*4*b2*(1-b2);return o}
+await pausa();
 const sky=worlds.sky;scene.add(sky.wall,sky.clouds,sky.puffs);sky.wall.position.copy(C);phone.add(sky.flame);sky.flame.position.set(0,-1.9,-.09);
 // La segunda taza: la tuya
+await pausa();
 const cup2=new THREE.Group(),cu2={uT:cu.uT,uHit:{value:-1},uHit2:{value:-1},uArt:{value:0},uSwirl:{value:0}};
 const glaze2=mkGlaze('#8fbfe0'),cof2=mesh(cg,mkCoffee(cu2),false);
 {const b=mesh(cup.userData.body,glaze2),h=mesh(cup.userData.handle,glaze2),sa=mesh(cup.userData.saucer,glaze);b.position.y=h.position.y=.075;h.rotation.y=-.75;cup2.add(b,h,sa,cof2);cup2.position.copy(QC);
@@ -558,6 +572,7 @@ function camAt(p){ // Hermite monótono por componente: continuo y sin rebasarse
 }
 
 /* ───────── Postproceso: profundidad de campo, brillo y grano ───────── */
+await pausa();
 const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;const qs=new THREE.Scene();qs.add(quad);const qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 let rtS,rtD;
@@ -587,6 +602,7 @@ const LEVELS=LITE?[
  {d:1.5,mx:0,st:3,sh:768,ev:5,aa:2},{d:1.25,mx:0,st:3,sh:768,ev:5,aa:2},{d:1,mx:0,st:3,sh:512,ev:6,aa:0}]:[
  {d:1.312,mx:1,st:1.5,sh:2048,ev:2,aa:4},{d:1.312,mx:.75,st:2.4,sh:2048,ev:2,aa:4},{d:1.312,mx:.45,st:2.8,sh:1024,ev:3,aa:4},
  {d:1.15,mx:0,st:3,sh:1024,ev:4,aa:4},{d:1,mx:0,st:3,sh:1024,ev:4,aa:0}];
+await pausa();
 let W=1,Hh=1,dpr=1,level=DEV0&&Q.has('nivel')?Math.min(LEVELS.length-1,+Q.get('nivel')):0;
 function setLevel(n){
   const a=LEVELS[level],b=LEVELS[n];level=n;
@@ -706,7 +722,7 @@ function warm(){
   camera.layers.set(0);next.forEach((o,k)=>{o.layers.disable(1);o.frustumCulled=cull[k];known(o)});shP=-1;busy=true;fence().then(()=>busy=false);
 }
 (async()=>{
-  update(P,0);renderer.setRenderTarget(rtS);shown().forEach(o=>renderer.compile(o,camera,scene));
+  update(P,0);renderer.setRenderTarget(rtS);for(const o of shown()){renderer.setRenderTarget(rtS);renderer.compile(o,camera,scene);await pausa()}
   for(const[mt,rt]of[[dofM,rtD],[finM,null]]){quad.material=mt;renderer.setRenderTarget(rt);renderer.compile(qs,qc)}
   await programs();const rate=cadence();
   update(P,0);renderer.shadowMap.needsUpdate=true;draw(0);shown().forEach(known);await fence();

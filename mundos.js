@@ -265,7 +265,12 @@ const GROUND=`
 const POP=`
  float ordw(vec2 p,float a0,float rad){return mix(fract((atan(p.y+1e-5,p.x+1e-5)-a0)/6.2831853),length(p)/2.1,rad);}`;
 
-export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
+/* Deja respirar al navegador: cada pocos milisegundos cede el turno, para que el móvil responda mientras se construye */
+let turno=performance.now();
+const ceder=()=>globalThis.scheduler?.yield?scheduler.yield():new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+export const pausa=async()=>{if(performance.now()-turno<6)return;await ceder();turno=performance.now()};
+
+export async function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
   DET=lite?.62:1;const uT={value:0},A0={value:0};
   const root=new THREE.Group();root.matrixAutoUpdate=false; // ejes del mundo -> ejes del móvil: x→y, y→z, z→x
   root.matrix.makeBasis(new V3(0,1,0),new V3(0,0,1),new V3(1,0,0)).setPosition(0,0,.034);phone.add(root);
@@ -285,8 +290,8 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
   const fixed=g=>toy({uIn:{value:3},uOut:{value:-1},uRad:{value:0},uA0:A0,uT:{value:0},uGlow:{value:g}});
   const ord=(x,z,rad)=>{if(rad)return Math.hypot(x,z)/2.1;const a=(Math.atan2(z,x)-A0.value)/TAU;return a-Math.floor(a)};
   const pop=(u,x,z,d=0)=>{const i=cl((u.uIn.value-ord(x,z,u.uRad.value)-d)/.2),o=cl((u.uOut.value-ord(x,z,0))/.07);return Math.max(1e-4,bk(i)*(1-o*o))};
-  const make=(build,glow,isCity)=>{const u=mk(glow,isCity),g=new THREE.Group(),k=new Kit();build(k);const m=k.mesh(toy(u,isCity));g.add(m);root.add(g);return{g,u,mesh:m,tick(){}}};
-  const W=[make(shop,.42),make(city,.5,true),make(museum,.45),make(festival,1.5),make(asoma,.55),make(miette,.4)];
+  const make=async(build,glow,isCity)=>{const u=mk(glow,isCity),g=new THREE.Group(),k=new Kit();build(k);await pausa();const m=k.mesh(toy(u,isCity));g.add(m);root.add(g);return{g,u,mesh:m,tick(){}}};
+  const W=[];for(const a of[[shop,.42],[city,.5,true],[museum,.45],[festival,1.5],[asoma,.55],[miette,.4]]){W.push(await make(...a));await pausa()}
 
   // Ciudad: la ruta se dibuja detrás de la cereza y los sitios aparecen al pasar
   {const w=W[1],lift=ROUTE.map(v=>v.clone().setY(v.y+.012)),N=lift.length-1;
@@ -299,6 +304,7 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
       pins.forEach(o=>{const a=bk(seg(q,o.at-.01,o.at+.07));o.m.scale.setScalar(Math.max(1e-4,a*pop(w.u,o.x,o.z)));o.m.position.y=.03+.02*Math.sin(t*2+o.x*4)*a});
       card.position.set(.95,1.32+.03*Math.sin(t*1.2),.1);card.rotation.y=.1;card.scale.setScalar(Math.max(1e-4,bk(seg(q,.52,.62))*pop(w.u,.95,.1)))}}
 
+  await pausa();
   // Museo: saludos en varios idiomas
   {const w=W[2],fm=fixed(.12),B=[['Hola',-1.62,1.5,.2,'#fffaf2','#3b0a14'],['Bonjour',.32,1.5,-.1,'#a5122c','#fff4e4'],['Hello',1.2,1.72,.1,'#fffaf2','#3b0a14'],['Ciao',.28,.98,.25,'#f2c25e','#3b0a14']].map(([s,x,y,z,c,ink],i)=>{
       const W0=.2+s.length*.095,H=.3,k=new Kit();k.add(tag(W0,H,.13,.06),c,0,0,0,{even:1});k.add(new THREE.ConeGeometry(.05,.12,20),c,-W0*.22,-.18,.03,{rz:PI+.35,s:[1,1,.6],even:1});const m=k.mesh(fm);
@@ -307,6 +313,7 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
       const f=new THREE.Mesh(new THREE.PlaneGeometry(W0-.06,H-.05),phys({map:tex,transparent:true,depthWrite:false,roughness:.46}));f.position.z=.0605;m.add(f);w.g.add(m);return{m,x,y,z,i}});
     w.tick=(t)=>B.forEach(o=>{o.m.position.set(o.x,o.y+.035*Math.sin(t*1.1+o.i*1.7),o.z);o.m.rotation.set(0,.12,.04*Math.sin(t*.9+o.i));o.m.scale.setScalar(pop(w.u,o.x,o.z,.03+o.i*.02))})}
 
+  await pausa();
   // Festival: noria, público, focos y fuegos artificiales
   {const w=W[3],fm=fixed(1.5),k=new Kit(),R=.6,NC=10;
     for(const z of[-.085,.085]){k.add(torus(R,.014,TAU,72),'#fff0dc',0,0,z);k.add(torus(R*.72,.008,TAU,60),'#ff5a7a',0,0,z);for(let i=0;i<NC;i++){const a=i*TAU/NC;k.add(rod([0,0,z],[R*Math.cos(a),R*Math.sin(a),z],.007,6),'#fff0dc');for(let q=1;q<6;q++)k.add(ball(.0135,8),NEON[(i+q)%5],R*q/6*Math.cos(a),R*q/6*Math.sin(a),z*1.16,{glow:2.4})}for(let i=0;i<30;i++){const a=(i+.5)*TAU/30;k.add(ball(.016,8),NEON[i%5],R*Math.cos(a),R*Math.sin(a),z*1.2,{glow:2.6})}}
@@ -331,6 +338,7 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
       const live=w.u.uIn.value>1.2&&w.u.uOut.value<.05;for(let b=0;b<NB;b++){const T=t*.42+b*.41,ph=T-Math.floor(T),n=Math.floor(T),e=1-Math.pow(1-ph,2.6),rad=.42+.12*((n*7+b*3)%3);for(let i=0;i<NQ;i++){const d=D[i],o=b*NQ+i;s3.setScalar(live?Math.max(1e-4,(1-ph)*(1-ph)*1.25*seg(ph,.0,.16)):1e-4);m4.compose(v.set(BP[b][0]+d.x*e*rad,BP[b][1]+d.y*e*rad-.28*ph*ph,BP[b][2]+d.z*e*rad),q0.identity(),s3);fire.setMatrixAt(o,m4);fire.setColorAt(o,col.set(NEON[(b+n)%5]).multiplyScalar(4.5*(1-ph*.7)*(.15+.85*seg(ph,.02,.2))))}}
       fire.instanceMatrix.needsUpdate=true;fire.instanceColor.needsUpdate=true}}
 
+  await pausa();
   // Asoma: las fotos vuelan de la playa al marco y vuelve un corazón
   {const w=W[4],CW=640,CH=404,cvs=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;return c},tx=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
     const sky=(g,a)=>{const q=g.createLinearGradient(0,0,0,CH);a.forEach((c,i)=>q.addColorStop(i/(a.length-1),c));g.fillStyle=q;g.fillRect(0,0,CW,CH)},disc=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -353,6 +361,7 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
       hearts.forEach((m,n)=>{const i=Math.floor(n/3),j=n%3,e=seg(q,ST[i]+LEN*1.0+j*.03,ST[i]+LEN*1.0+j*.03+.24),k=smooth(e);m.visible=e>0&&e<1;m.position.set(mix(.36,-1.14,k)+.05*Math.sin(k*9+j*2),mix(.62,.72,k)+(.55+.13*j)*Math.sin(PI*k),mix(-.1,.36,k)+.12*(j-1));m.rotation.set(0,.4*Math.sin(t*2+n),.25*Math.sin(k*8+j));m.scale.setScalar(Math.max(1e-4,(.34+.1*j)*Math.sin(PI*Math.min(1,k*1.02))**.4))});
       const b=bk(seg(q,ST[0]+LEN+.2,ST[0]+LEN+.3))*pop(w.u,-1.16,.34),beat=1+.09*Math.pow(Math.max(0,Math.sin(t*3.2)),6);rest.visible=b>.01;rest.position.set(-1.14,.86+.025*Math.sin(t*1.4),.34);rest.rotation.y=.25*Math.sin(t*.9)-.05;rest.scale.setScalar(Math.max(1e-4,b*.62*beat))}}
 
+  await pausa();
   // Miette: las mascotas reales, troqueladas en cartón, y el icono de la app
   {const w=W[5],L=new THREE.TextureLoader(),items=[];
     const standee=(src,h,x,z,ry,d)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;w.g.add(g);items.push({g,x,z,d,sway:1});
@@ -372,7 +381,8 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
   function tint(g,c){const h=g.clone(),a=h.attributes.color,q=new THREE.Color(c);for(let i=0;i<a.count;i++)if(a.getX(i)>.99&&a.getY(i)>.99&&a.getZ(i)>.99)a.setXYZ(i,q.r,q.g,q.b);return h}
 
   /* ───────── Cielo: el muro de apps, las ramas, las nubes y el humo ───────── */
-  const sky=(()=>{
+  await pausa();
+  const sky=await(async()=>{
     const TILE=.8,PIT=.98,ink='#3b0a14',cream='#fff6ea';
     const poly=(pts,d=.05)=>{const h=new THREE.Shape(pts.map(a=>new V2(...a)));return new THREE.ExtrudeGeometry(h,{depth:d,bevelSize:.014,bevelThickness:.014,bevelSegments:3})};
     const heart=(()=>{const h=new THREE.Shape();h.moveTo(0,-.2);h.bezierCurveTo(-.36,.02,-.24,.27,-.09,.21);h.bezierCurveTo(-.03,.19,0,.14,0,.1);h.bezierCurveTo(0,.14,.03,.19,.09,.21);h.bezierCurveTo(.24,.27,.36,.02,0,-.2);return new THREE.ExtrudeGeometry(h,{depth:.06,bevelSize:.02,bevelThickness:.02,bevelSegments:4,curveSegments:16})})();
@@ -398,12 +408,14 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
     const u={uIn:{value:0},uOut:{value:-1},uRad:{value:0},uA0:A0,uT,uGlow:{value:.4},uPulse:{value:-1}};
     const mat=toy(u,false,{key:'sky',ord:'length(aPiv.xy)/5.6',vert:`{float d=length(aPiv.xy);float w=uPulse*7.-d;transformed.z+=uPulse<0.?0.:-.3*exp(-w*w*2.2)*exp(-d*.28)*step(.3,d);transformed.z+=.03*sin(uT*.9+aPiv.x*1.3+aPiv.y*1.9)*step(.3,d);}`});
     const wall=new THREE.Group(),k=new Kit();let n=0;const bend=x=>.035*x*x;
-    for(let j=3;j>=-3;j--)for(let i=-3;i<=5;i++){if(!i&&!j)continue;if(i===-3&&j<1)continue;
+    for(let j=3;j>=-3;j--)for(let i=-3;i<=5;i++){await pausa();if(!i&&!j)continue;if(i===-3&&j<1)continue;
       const x=i*PIT,y=j*PIT,q=(i*5+j*3+60)%PAIR.length,[a,b]=PAIR[q];k.push(x,y,bend(x),-.07*x);k.add(slab(TILE,TILE,.21,.17,.035,10),a);k.push(0,0,.165,0,1,true);SYM[(n++*5+(j+3)*3)%SYM.length](k,b,a);k.pop();k.pop()}
     k.push(0,0,0);k.add(slab(TILE+.06,TILE+.06,.23,.05,.02,16),'#8fc2aa',0,0,-.03);k.pop();
+    await pausa();
     const tiles=k.mesh(mat);tiles.castShadow=!lite;wall.add(tiles);
     // La ficha de Cerise: lisa, para que la cereza haga de dibujo
     const icon=new THREE.Mesh(slab(TILE,TILE,.21,.17,.035,20),phys({color:cream,roughness:.32,clearcoat:.8,clearcoatRoughness:.12}));icon.castShadow=icon.receiveShadow=true;wall.add(icon);
+    await pausa();
     // Ramas que crecen desde la ficha
     const bark=phys({color:'#7a4a2c',roughness:.6}),br=[],leaves=[],flowers=[],fruits=[];
     [[.42,3.4,.35],[.98,3.0,-.3],[2.2,2.9,.42],[3.3,2.3,-.5],[4.55,2.5,.4],[5.6,3.2,-.4],[.0,4.3,-.35]].forEach(([a,L,w],bi)=>{
@@ -414,22 +426,29 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
       for(let i=2;i<Math.round(L*7);i++){const e=i/(L*7),q=c.getPointAt(e),t=c.getTangentAt(e),s=i%2?1:-1,A=Math.atan2(t.y,t.x)+s*(.75+rnd()*.4),sz=.24*mix(1.1,.7,e)*(.8+rnd()*.4);leaves.push({p:q,q:new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd()-.5)*.8,-.35-rnd()*.4,A,'ZYX')),e,s:sz});
         if(i%6===3&&e>.2)flowers.push({p:q.clone().add(new V3((rnd()-.5)*.14,(rnd()-.5)*.14,.08)),q:new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd()-.5)*.6,(rnd()-.5)*.6,rnd()*6)),e,s:.85+rnd()*.4});
         if(i%7===5&&e>.25&&e<.95)fruits.push({p:q.clone().add(new V3(0,0,.05)),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,(rnd()-.5)*.3)),e,s:.9+rnd()*.3})}});
+    await pausa();
     const inst=(g,m,L)=>{const o=new THREE.InstancedMesh(g,m,L.length);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;wall.add(o);return o};
     const lg=new THREE.PlaneGeometry(1,1,14,6),lp=lg.attributes.position;for(let i=0;i<lp.count;i++){const a=lp.getX(i)+.5,w=lp.getY(i)*2,wd=.3*Math.pow(Math.sin(PI*Math.pow(a,.8)),.85);lp.setXYZ(i,a,w*wd,.2*Math.abs(w)*wd+.22*Math.sin(a*2.6)-.12*a)}lg.computeVertexNormals();
+    await pausa();
     const lm=inst(lg,phys({color:'#5f9a3f',roughness:.42,clearcoat:.4,side:2}),leaves);leaves.forEach((_,i)=>lm.setColorAt(i,new THREE.Color(pick(['#ffffff','#d9f0b0','#c4e6a0','#f2ffd0']))));
+    await pausa();
     const fk=new Kit();for(let i=0;i<5;i++){const a=i*TAU/5;fk.add(ball(.05,12),'#ffd3dc',Math.cos(a)*.062,Math.sin(a)*.062,0,{s:[1,1,.38],even:1})}fk.add(ball(.026,10),'#f2b53c',0,0,.016,{even:1});const fm=inst(mergeOne(fk),phys({vertexColors:true,roughness:.5}),flowers);
     const ck=new Kit();for(const q of[-1,1]){ck.add(ball(.078,18),'#b0122c',q*.075,-.27-(q>0?.03:0),.03,{even:1});ck.add(tube([[0,0,0],[q*.03,-.1,.02],[q*.07,-.2-(q>0?.03:0),.03]],.008,10,6),'#6d8234',0,0,0,{even:1})}const cm=inst(mergeOne(ck),phys({vertexColors:true,roughness:.22,clearcoat:1,clearcoatRoughness:.06}),fruits);
     const m4=new M4(),s3=new V3(),q4=new THREE.Quaternion(),e4=new THREE.Euler();
+    await pausa();
     // Nubes
     const softG=det=>{const g=new THREE.IcosahedronGeometry(1,det);g.deleteAttribute('uv');g.deleteAttribute('normal');const h=mergeVertices(g,1e-4),p=h.attributes.position,v=new V3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.035*Math.sin(v.x*5+1)*Math.sin(v.y*5.5)*Math.sin(v.z*5+2));p.setXYZ(i,v.x,v.y,v.z)}h.computeVertexNormals();return h},soft=softG(lite?3:6);
     const cp=new Kit();[[0,0,0,1],[.95,-.16,.1,.72],[-.95,-.2,0,.76],[.25,.42,-.1,.7],[-.45,.28,.25,.6],[1.55,-.32,0,.42],[-1.5,-.36,.1,.46],[.62,.1,.45,.55],[-.7,-.08,.5,.5],[.1,-.3,.6,.55],[-.02,.66,-.1,.5]].forEach(([x,y,z,q],i)=>cp.add(soft,'#ffffff',x,y,z,{s:[q,q*.86,q*.9],even:1}));
+    await pausa();
     const cg=mergeOne(cp);cg.deleteAttribute('color');const CL=[];
     for(let i=0;i<30;i++){const y=mix(8,15.5,i/29),sd=i%2?1:-1,front=i%5===0;CL.push([7+sd*mix(front?3.4:2.2,8.5,rnd()),y,front?mix(4.5,6.5,rnd()):mix(-7,1.5,rnd()),mix(.45,1.15,rnd())])}
     for(let i=0;i<16;i++)CL.push([1.5+i*.9+rnd()*.5,16.1+rnd()*.7,mix(-3.4,.3,rnd()),mix(.6,1.1,rnd())]);for(let i=0;i<5;i++)CL.push([-2+rnd()*3,18.5+i*1.1,-7-rnd()*3,.8+rnd()*.6]);
     const clouds=new THREE.InstancedMesh(cg,phys({color:'#ffffff',roughness:.9,emissive:'#fff3ea',emissiveIntensity:.3}),CL.length);clouds.frustumCulled=false;clouds.castShadow=false;
+    await pausa();
     // Humo del despegue
     const NP=120,puffs=new THREE.InstancedMesh(softG(lite?3:4),phys({color:'#fff8f0',roughness:.9,emissive:'#ffe9dc',emissiveIntensity:.26}),NP);puffs.castShadow=true;puffs.frustumCulled=false;
     const PF=Array.from({length:NP},(_,i)=>({b:i/NP,a:rnd()*TAU,v:.4+rnd(),r:.7+rnd()*.7,w:rnd()*6}));
+    await pausa();
     // Llama
     const flame=new THREE.Group(),fg=lathe([[0,0],[.13,-.02],[.2,-.14],[.19,-.3],[.11,-.62],[.04,-.86],[0,-.95]],28);
     const f1=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:new THREE.Color('#ff5a1f').multiplyScalar(2)})),f2=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:new THREE.Color('#ffd45a').multiplyScalar(2.6)}));f2.scale.set(.58,.6,.58);f2.position.z=.09;flame.add(f1,f2);
