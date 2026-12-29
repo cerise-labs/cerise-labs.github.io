@@ -28,11 +28,11 @@
 <link rel="preload" href="/assets/portada-alta.webp" as="image" type="image/webp" media="(max-aspect-ratio:3/5)" fetchpriority="high">
 <link rel="preload" href="/assets/portada-media.webp" as="image" type="image/webp" media="(min-aspect-ratio:3/5) and (max-aspect-ratio:1/1)" fetchpriority="high">
 <link rel="preload" href="/assets/portada-ancha.webp" as="image" type="image/webp" media="not all and (max-aspect-ratio:1/1)" fetchpriority="high">
-<link rel="stylesheet" href="/style.css?v=10">
+<link rel="stylesheet" href="/style.css?v=11">
 <script>try{const l=localStorage.getItem('lang')||navigator.language.slice(0,2);if(/^\/(es|fr)\//.test(location.pathname)||!/^(es|fr)$/.test(l))document.documentElement.classList.add('hola')}catch{}</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/"}}</script>
-<script type="module" src="/textos.js?v=1"></script>
-<link rel="modulepreload" href="/main.js?v=11">
+<script type="module" src="/textos.js?v=2"></script>
+<link rel="modulepreload" href="/main.js?v=12">
 <link rel="modulepreload" href="/vendor/three/three.module.min.js" fetchpriority="low">
 <link rel="modulepreload" href="/mundos.js?v=6" fetchpriority="low">
 <link rel="modulepreload" href="/vendor/three/geometries/RoundedBoxGeometry.js" fetchpriority="low">
@@ -47,11 +47,16 @@
 
 <header>
   <a class="brand" href="#">Cerise Labs</a>
+  <details class="menu">
+    <summary><span data-t="menu">Proyectos</span></summary>
+    <div><a data-proj="paris-bakery-map" href="/es/paris-bakery-map/"><img src="/assets/miette-icon.webp" crossorigin alt="" width="40" height="40">Paris Bakery Map</a><a data-proj="asoma" href="/es/asoma/"><img src="/assets/asoma-icon.jpg" alt="" width="40" height="40">Asoma</a></div>
+  </details>
   <div class="langs" role="group" aria-label="Language">
     <a data-lang="fr" lang="fr" hreflang="fr" href="/fr/">FR</a><a data-lang="en" lang="en" hreflang="en" href="/">EN</a><a data-lang="es" lang="es" hreflang="es" href="/es/">ES</a>
   </div>
   <a class="cta" href="mailto:hello@ceriselabs.app" data-t="cta">Cuéntanos tu idea</a>
 </header>
+<script>{const m=document.querySelector('.menu');addEventListener('click',e=>{if(!m.contains(e.target)||e.target.closest('.menu a'))m.open=false});addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.firstElementChild.focus()}})}</script>
 
 <main>
   <section class="chap c1" data-in="-1" data-out="0.135" data-out-v="0.075"><h1 data-t="h1">Apps pequeñas, ideas dulces.</h1><p data-t="p1">Cerise Labs diseña y desarrolla apps a medida para iPhone y Android.</p><span class="hint" data-t="hint">Sigue la cereza</span></section>
@@ -71,6 +76,6 @@
 </main>
 <div id="track" aria-hidden="true"></div>
 <script>setTimeout(()=>window.__ready||document.body.classList.add("nogl"),25000)</script>
-<script type="module" onerror="document.body.classList.add('nogl')" src="/main.js?v=11"></script>
+<script type="module" onerror="document.body.classList.add('nogl')" src="/main.js?v=12"></script>
 </body>
 </html>

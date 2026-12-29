@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
 import { createWorlds, slab, shape, ROUTE, pausa } from './mundos.js?v=6';
-import { T, hola } from './textos.js?v=1';
+import { T, hola } from './textos.js?v=2';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 await hola; // primero se pinta el título; después empieza el trabajo pesado

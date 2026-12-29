@@ -81,3 +81,13 @@ header .cta{transition:background .2s,opacity .35s,visibility .35s}body.end head
 @media (min-aspect-ratio:1/1){.chap.c3 h2{max-width:4em}}
 .chap small.more{margin-top:8px;opacity:1}.chap small a{pointer-events:auto;color:inherit;font-weight:600;text-underline-offset:4px}
 @media (max-aspect-ratio:3/5){#poster::before{background-image:url(/assets/portada-alta.webp)}}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;line-height:44px;padding:0 6px;font-size:15px;font-weight:600;white-space:nowrap;-webkit-tap-highlight-color:transparent}.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.menu[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.menu div{position:absolute;z-index:4;top:calc(100% + 6px);right:0;width:max-content;padding:8px;border-radius:22px;background:#fff4e8;color:#3b0a14;box-shadow:0 14px 40px #3b0a1433}
+.menu div a{display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:15px;color:inherit;font-size:17px;font-weight:600;text-decoration:none}.menu div a:hover{background:#f9d5c6}.menu img{display:block;border-radius:10px}
+@media (max-width:480px){header{gap:6px!important}.brand{font-size:20px}.menu summary{padding:0 2px}.menu div{right:-60px}header .langs{padding:0}header .langs a{min-width:30px}}
+body.busy .menu summary{background:rgba(255,244,232,.92);border-radius:99px;padding:0 12px}
+@media (max-width:480px){body.busy .menu summary{padding:0 8px}}
+.brand{white-space:nowrap}@media (max-width:660px){header .cta{display:none}}
+@media (max-width:350px){header{padding-left:14px!important;padding-right:14px!important}.brand{font-size:18px}.menu summary{font-size:14px}header .langs a{min-width:26px;font-size:13px}}
