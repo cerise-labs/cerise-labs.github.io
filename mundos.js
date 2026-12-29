@@ -1,7 +1,7 @@
 /* Los mundos que brotan del móvil. Coordenadas: x a lo largo del móvil (±1.85), z a lo ancho (±.92), y hacia arriba. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 const {Vector3:V3,Vector2:V2,Matrix4:M4}=THREE,PI=Math.PI,TAU=PI*2;
 let _s=23;const rnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647};
 const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),pick=a=>a[Math.floor(rnd()*a.length)];
@@ -33,15 +33,26 @@ class Kit{
   add(geo,color,x=0,y=0,z=0,o={}){
     const T=this.st.at(-1),s=o.s??1,S=Array.isArray(s)?s:[s,s,s];
     const m=new M4().compose(new V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0)),new V3(...S)).premultiply(T.m);
-    const g=geo.clone().applyMatrix4(m),n=g.attributes.position.count,c=new THREE.Color(color).multiplyScalar(o.even?1:.96+rnd()*.08);
-    const P=o.own?new V3().setFromMatrixPosition(m):T.p;
-    const fill=(k,v)=>{const a=new Float32Array(n*k);for(let i=0;i<n;i++)a.set(v,i*k);return new THREE.BufferAttribute(a,k)};
-    if(!g.attributes.uv)g.setAttribute('uv',fill(2,[0,0]));
-    g.setAttribute('color',fill(3,[c.r,c.g,c.b]));g.setAttribute('aPiv',fill(3,[P.x,P.y,P.z]));g.setAttribute('aFx',fill(4,[o.d||0,o.glow||0,o.lit??0,o.bob||0]));
-    if(!g.index)g.setIndex(Array.from({length:n},(_,i)=>i));
-    this.g.push(g);return this;
+    const c=new THREE.Color(color).multiplyScalar(o.even?1:.96+rnd()*.08);
+    this.g.push([geo,m,c,o.own?new V3().setFromMatrixPosition(m):T.p,o]);return this;
   }
-  mesh(mat){const m=new THREE.Mesh(mergeGeometries(this.g),mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;if(mat.userData.depth)m.customDepthMaterial=mat.userData.depth;this.g=[];return m}
+  /* Escribe cada pieza directamente en su sitio definitivo, sin copias intermedias */
+  geo(){
+    let nv=0,ni=0;for(const[g]of this.g){const n=g.attributes.position.count;nv+=n;ni+=g.index?g.index.count:n}
+    const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),C=new Float32Array(nv*3),B=new Float32Array(nv*3),F=new Float32Array(nv*4),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),nm=new THREE.Matrix3();let v=0,w=0;
+    for(const[g,m,c,b,o]of this.g){
+      const p=g.attributes.position.array,q=g.attributes.normal.array,t=g.attributes.uv?.array,n=p.length/3,e=m.elements,f=nm.getNormalMatrix(m).elements,d=o.d||0,l=o.glow||0,li=o.lit??0,bo=o.bob||0;
+      if(g.index){const x=g.index.array;for(let i=0;i<x.length;i++)I[w++]=x[i]+v}else for(let i=0;i<n;i++)I[w++]=v+i;
+      for(let i=0,a=v*3,k=v*4;i<n;i++,a+=3,k+=4){
+        const x=p[i*3],y=p[i*3+1],z=p[i*3+2],nx=q[i*3],ny=q[i*3+1],nz=q[i*3+2];
+        P[a]=e[0]*x+e[4]*y+e[8]*z+e[12];P[a+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[a+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+        const u=f[0]*nx+f[3]*ny+f[6]*nz,h=f[1]*nx+f[4]*ny+f[7]*nz,j=f[2]*nx+f[5]*ny+f[8]*nz,s=1/(Math.sqrt(u*u+h*h+j*j)||1);N[a]=u*s;N[a+1]=h*s;N[a+2]=j*s;
+        C[a]=c.r;C[a+1]=c.g;C[a+2]=c.b;B[a]=b.x;B[a+1]=b.y;B[a+2]=b.z;F[k]=d;F[k+1]=l;F[k+2]=li;F[k+3]=bo}
+      if(t)U.set(t,v*2);v+=n;
+    }
+    this.g=[];const g=new THREE.BufferGeometry();for(const[k,a,s]of[['position',P,3],['normal',N,3],['uv',U,2],['color',C,3],['aPiv',B,3],['aFx',F,4]])g.setAttribute(k,new THREE.BufferAttribute(a,s));return g.setIndex(new THREE.BufferAttribute(I,1));
+  }
+  mesh(mat){const m=new THREE.Mesh(this.geo(),mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;if(mat.userData.depth)m.customDepthMaterial=mat.userData.depth;return m}
 }
 
 /* ───────── Atrezo común ───────── */
@@ -352,12 +363,12 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
         for(let i=0;i<7;i++){const m=new THREE.Mesh(geo,i?mb:mf);m.position.z=-i*.007;m.castShadow=m.receiveShadow=true;g.add(m)}
         const b=new THREE.Mesh(box(h*.42,.035,.2,.015),phys({color:'#fffaf2',roughness:.5}));b.position.z=-.02;b.castShadow=b.receiveShadow=true;g.add(b)};im.src=src};
     standee('/assets/gustave.webp',1.42,.72,-.2,.05,.05);standee('/assets/miette.webp',1.08,-.35,.22,.16,.02);
-    const k=new Kit();k.add(slab(.5,.5,.115,.09,.02,16),'#fffaf2');const tile=k.mesh(fixed(.1)),ic=L.load('/assets/miette-icon.png');ic.colorSpace=THREE.SRGBColorSpace;ic.anisotropy=8;
+    const k=new Kit();k.add(slab(.5,.5,.115,.09,.02,16),'#fffaf2');const tile=k.mesh(fixed(.1)),ic=L.load('/assets/miette-icon.webp');ic.colorSpace=THREE.SRGBColorSpace;ic.anisotropy=8;
     const sg=new THREE.ShapeGeometry(shape(.46,.46,.1),16),sp=sg.attributes.position,su=sg.attributes.uv;for(let i=0;i<sp.count;i++)su.setXY(i,sp.getX(i)/.46+.5,sp.getY(i)/.46+.5);
     const f=new THREE.Mesh(sg,phys({map:ic,roughness:.35,clearcoat:.8,emissive:'#fff',emissiveMap:ic,emissiveIntensity:.15}));f.position.z=.0915;tile.add(f);w.g.add(tile);
     w.tick=t=>{items.forEach(o=>{o.g.scale.setScalar(pop(w.u,o.x,o.z,o.d));o.g.rotation.z=.025*Math.sin(t*1.4+o.x*3)});tile.position.set(-1.38,1.2+.03*Math.sin(t*1.2),.12);tile.rotation.set(0,.06+.12*Math.sin(t*.6),0);tile.scale.setScalar(pop(w.u,-1.38,.12,.05))}}
 
-  function mergeOne(k){const g=mergeGeometries(k.g);k.g=[];return g}
+  function mergeOne(k){return k.geo()}
   function tint(g,c){const h=g.clone(),a=h.attributes.color,q=new THREE.Color(c);for(let i=0;i<a.count;i++)if(a.getX(i)>.99&&a.getY(i)>.99&&a.getZ(i)>.99)a.setXYZ(i,q.r,q.g,q.b);return h}
 
   /* ───────── Cielo: el muro de apps, las ramas, las nubes y el humo ───────── */

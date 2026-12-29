@@ -25,12 +25,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://ceriselabs.app/#org", "name": "Cerise Labs", "url": "https://ceriselabs.app/", "logo": "https://ceriselabs.app/assets/logo.png", "email": "hello@ceriselabs.app", "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": "hello@ceriselabs.app", "availableLanguage": ["es", "en", "fr"]}}, {"@type": "WebSite", "@id": "https://ceriselabs.app/#site", "name": "Cerise Labs", "url": "https://ceriselabs.app/", "publisher": {"@id": "https://ceriselabs.app/#org"}, "inLanguage": ["en", "es", "fr"]}]}</script><!--/seo-->
 <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=8">
+<link rel="preload" href="/assets/portada-alta.webp" as="image" type="image/webp" media="(max-aspect-ratio:3/5)" fetchpriority="high">
+<link rel="preload" href="/assets/portada-media.webp" as="image" type="image/webp" media="(min-aspect-ratio:3/5) and (max-aspect-ratio:1/1)" fetchpriority="high">
+<link rel="preload" href="/assets/portada-ancha.webp" as="image" type="image/webp" media="not all and (max-aspect-ratio:1/1)" fetchpriority="high">
+<link rel="stylesheet" href="/style.css?v=9">
 <script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/"}}</script>
+<script type="module" src="/textos.js?v=1"></script>
+<link rel="modulepreload" href="/main.js?v=10">
+<link rel="modulepreload" href="/vendor/three/three.module.min.js" fetchpriority="low">
+<link rel="modulepreload" href="/mundos.js?v=5" fetchpriority="low">
+<link rel="modulepreload" href="/vendor/three/geometries/RoundedBoxGeometry.js" fetchpriority="low">
+<link rel="modulepreload" href="/vendor/three/objects/MarchingCubes.js" fetchpriority="low">
+<link rel="modulepreload" href="/vendor/three/utils/BufferGeometryUtils.js" fetchpriority="low">
 <noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
+<div id="poster" aria-hidden="true"></div>
 <div id="loader" role="status"><i></i><span class="sr">Loading</span></div>
 
 <header>
@@ -52,13 +63,13 @@
   <section class="chap c8" data-in="1.875" data-out="2.105"><h2 data-t="h8">Un musée qui parle votre langue.</h2><p data-t="p8">Des apps pour les touristes et le public international, dans toutes les langues qu’il vous faut.</p></section>
   <section class="chap c9" data-in="2.17" data-out="2.395"><h2 data-t="h9">Votre événement, à portée de main.</h2><p data-t="p9">Le programme, le plan et les alertes de votre festival, sur le téléphone de chaque visiteur.</p></section>
   <section class="chap cA" data-in="2.475" data-out="2.8"><div class="proj"><img src="/assets/asoma-icon.jpg" alt="" width="52" height="52"><div><b>Asoma</b><span data-t="by">Une app de Cerise Labs</span></div></div><h2 data-t="hA">Vous êtes loin. Pas votre photo.</h2><p data-t="pA">Vous prenez une photo et elle apparaît dans le cadre de ceux que vous aimez. Ils n’ont rien à toucher. Et si elle leur plaît, un cœur vous revient.</p></section>
-  <section class="chap c10" data-in="2.835" data-out="3.03"><div class="proj"><img src="/assets/miette-icon.png" alt="" width="52" height="52"><div><b>Paris Bakery Map</b><span data-t="by">Une app de Cerise Labs</span></div></div><h2 data-t="h10">Paris, miette par miette.</h2><p data-t="p10">Les pains et pâtisseries primés de Paris, réunis sur une carte. En 8 langues, avec deux mascottes qui mettent en appétit.</p><div class="acts"><a class="cta" data-app href="https://parisbakerymap.com/fr/" data-t="see">Voir Paris Bakery Map</a></div></section>
+  <section class="chap c10" data-in="2.835" data-out="3.03"><div class="proj"><img src="/assets/miette-icon.webp" crossorigin alt="" width="52" height="52"><div><b>Paris Bakery Map</b><span data-t="by">Une app de Cerise Labs</span></div></div><h2 data-t="h10">Paris, miette par miette.</h2><p data-t="p10">Les pains et pâtisseries primés de Paris, réunis sur une carte. En 8 langues, avec deux mascottes qui mettent en appétit.</p><div class="acts"><a class="cta" data-app href="https://parisbakerymap.com/fr/" data-t="see">Voir Paris Bakery Map</a></div></section>
   <section class="chap c11" data-in="3.065" data-out="3.27"><h2 data-t="h11">Prête à décoller.</h2><p data-t="p11">Fiches, captures d’écran, formulaires de confidentialité et validation : Cerise Labs emmène votre app jusqu’à l’App Store et Google Play.</p></section>
   <section class="chap c12" data-in="3.44" data-out="3.73"><h2 data-t="h12">Et nous en prenons soin.</h2><p data-t="p12">Nouveaux téléphones, nouvelles versions du système, nouvelles idées : votre app continue de fonctionner et de grandir.</p></section>
   <section class="chap c13" data-in="3.885" data-out="9"><h2 data-t="h13">Et la vôtre ?</h2><p data-t="p13">Le prochain café est avec vous. Le premier échange est gratuit et sans engagement, et nous répondons en général sous deux jours.</p><div class="acts"><a class="cta big" href="mailto:hello@ceriselabs.app" data-t="cta">Parlez-nous de votre idée</a><button type="button" class="mail" id="copy" aria-live="polite"><span data-t="copy">ou écrivez-nous à</span> <b>hello@ceriselabs.app</b></button></div><small data-t="foot">© 2026 Cerise Labs · Fait avec patience, café et cerises.</small><small class="more"><a data-serv href="/fr/services/" data-t="serv">Services</a></small></section>
 </main>
 <div id="track" aria-hidden="true"></div>
 <script>setTimeout(()=>window.__ready||document.body.classList.add("nogl"),25000)</script>
-<script type="module" onerror="document.body.classList.add('nogl')" src="/main.js?v=9"></script>
+<script type="module" onerror="document.body.classList.add('nogl')" src="/main.js?v=10"></script>
 </body>
 </html>

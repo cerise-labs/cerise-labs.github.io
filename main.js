@@ -1,28 +1,11 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
-import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=4';
+import { createWorlds, slab, shape, ROUTE } from './mundos.js?v=5';
+import { T, hola } from './textos.js?v=1';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/* ───────── Textos ───────── */
-const T = {
-  es:{cta:'Cuéntanos tu idea',h1:'Apps pequeñas, ideas dulces.',p1:'Cerise Labs diseña y desarrolla apps a medida para iPhone y Android.',hint:'Sigue la cereza',h2:'Todo empieza con un café.',p2:'Cuéntanos tu idea y lo que de verdad importa. Gratis y sin compromiso.',h3:'Luego, un trazo.',p3:'Cerise Labs dibuja las pantallas contigo y te da un precio claro, sin sorpresas.',h4:'Y el papel cobra vida.',p4:'Ves tu app en tu propio móvil desde muy pronto, y la ajustamos sobre la marcha.',h5:'¿Y dentro? Lo que quieras.',p5:'Una app puede ser muchos mundos. Aquí van unos ejemplos.',h6:'Tu tienda, en el bolsillo.',p6:'Apps a medida para tu tienda, tu café o tu marca: fáciles de usar y agradables de abrir.',h7:'Tu barrio, en un mapa.',p7:'Mapas propios, rutas a pie y un aviso discreto al pasar cerca de un lugar que importa.',h8:'Un museo que habla tu idioma.',p8:'Apps para turistas y público internacional, en todos los idiomas que necesites.',h9:'Tu evento, siempre a mano.',p9:'El programa, el plano y los avisos de tu festival, en el móvil de cada asistente.',h10:'París, miga a miga.',p10:'Los panes y pasteles premiados de París, reunidos en un mapa. En 8 idiomas y con dos mascotas que abren el apetito.',see:'Ver Paris Bakery Map',h11:'Lista para despegar.',p11:'Fichas, capturas, formularios de privacidad y revisión: Cerise Labs lleva tu app hasta la App Store y Google Play.',h12:'Y la cuidamos para que crezca.',p12:'Móviles nuevos, versiones nuevas del sistema, ideas nuevas: tu app sigue funcionando y creciendo.',h13:'¿Y la tuya?',p13:'El próximo café es contigo. La primera charla es gratis y sin compromiso, y solemos responder en menos de dos días.',foot:'© 2026 Cerise Labs · Hecho con paciencia, café y cerezas.',by:'Una app de Cerise Labs',hA:'Estás lejos. Tu foto, no.',pA:'Haces una foto y aparece en el marco de quienes más quieres. No tienen que tocar nada. Y si les encanta, te vuelve un corazón.',copy:'o escríbenos a',copied:'Copiado',subject:'Proyecto de app',title:'Desarrollo de apps a medida para iPhone y Android | Cerise Labs',serv:'Servicios'},
-  en:{cta:'Tell us your idea',h1:'Small apps, sweet ideas.',p1:'Cerise Labs designs and builds custom iPhone and Android apps.',hint:'Follow the cherry',h2:'It all starts with a coffee.',p2:'Tell us your idea and what really matters. Free and without commitment.',h3:'Then, a line.',p3:'Cerise Labs draws the screens with you and gives you a clear price, with no surprises.',h4:'And paper comes to life.',p4:'You see your app on your own phone very early, and we adjust as we go.',h5:'And inside? Anything you like.',p5:'An app can be many worlds. Here are a few examples.',h6:'Your shop, in a pocket.',p6:'Custom apps for your shop, your café or your brand: easy to use and a pleasure to open.',h7:'Your neighbourhood, on a map.',p7:'Custom maps, walking routes and a gentle alert when someone passes a place that matters.',h8:'A museum that speaks your language.',p8:'Apps for tourists and international visitors, in every language you need.',h9:'Your event, always at hand.',p9:'The programme, the map and the alerts for your festival, on every visitor’s phone.',h10:'Paris, crumb by crumb.',p10:'The award-winning breads and pastries of Paris, all on one map. In 8 languages, with two mascots that make you hungry.',see:'See Paris Bakery Map',h11:'Ready for lift-off.',p11:'Store listings, screenshots, privacy forms and review: Cerise Labs takes your app all the way to the App Store and Google Play.',h12:'And we help it keep growing.',p12:'New phones, new system versions, new ideas: your app keeps working and keeps growing.',h13:'And yours?',p13:'The next coffee is with you. The first chat is free, with no commitment, and we usually answer within two days.',foot:'© 2026 Cerise Labs · Made with patience, coffee and cherries.',by:'An app by Cerise Labs',hA:'You’re far away. Your photo isn’t.',pA:'Take a photo and it appears in the frame of the people you love most. They don’t have to touch a thing. And if they love it, a heart comes back to you.',copy:'or write to us at',copied:'Copied',subject:'App project',title:'Custom iPhone and Android app development | Cerise Labs',serv:'Services'},
-  fr:{cta:'Parlez-nous de votre idée',h1:'Des petites apps, des idées gourmandes.',p1:'Cerise Labs conçoit et développe des apps iPhone et Android sur mesure.',hint:'Suivez la cerise',h2:'Tout commence par un café.',p2:'Racontez-nous votre idée et ce qui compte vraiment. Gratuit et sans engagement.',h3:'Puis, un trait.',p3:'Cerise Labs dessine les écrans avec vous et vous donne un prix clair, sans surprise.',h4:'Et le papier prend vie.',p4:'Vous voyez votre app sur votre téléphone très tôt, et nous ajustons au fur et à mesure.',h5:'Et dedans ? Tout ce que vous voulez.',p5:'Une app peut être plusieurs mondes. En voici quelques exemples.',h6:'Votre boutique, dans la poche.',p6:'Des apps sur mesure pour votre boutique, votre café ou votre marque : simples à utiliser, agréables à ouvrir.',h7:'Votre quartier, sur une carte.',p7:'Des cartes à votre image, des balades à pied et une alerte discrète près des lieux qui comptent.',h8:'Un musée qui parle votre langue.',p8:'Des apps pour les touristes et le public international, dans toutes les langues qu’il vous faut.',h9:'Votre événement, à portée de main.',p9:'Le programme, le plan et les alertes de votre festival, sur le téléphone de chaque visiteur.',h10:'Paris, miette par miette.',p10:'Les pains et pâtisseries primés de Paris, réunis sur une carte. En 8 langues, avec deux mascottes qui mettent en appétit.',see:'Voir Paris Bakery Map',h11:'Prête à décoller.',p11:'Fiches, captures d’écran, formulaires de confidentialité et validation : Cerise Labs emmène votre app jusqu’à l’App Store et Google Play.',h12:'Et nous en prenons soin.',p12:'Nouveaux téléphones, nouvelles versions du système, nouvelles idées : votre app continue de fonctionner et de grandir.',h13:'Et la vôtre ?',p13:'Le prochain café est avec vous. Le premier échange est gratuit et sans engagement, et nous répondons en général sous deux jours.',foot:'© 2026 Cerise Labs · Fait avec patience, café et cerises.',by:'Une app de Cerise Labs',hA:'Vous êtes loin. Pas votre photo.',pA:'Vous prenez une photo et elle apparaît dans le cadre de ceux que vous aimez. Ils n’ont rien à toucher. Et si elle leur plaît, un cœur vous revient.',copy:'ou écrivez-nous à',copied:'Copié',subject:'Projet d’app',title:'Création d’apps mobiles sur mesure iPhone et Android | Cerise Labs',serv:'Services'}
-};
-const HOME={en:'/',es:'/es/',fr:'/fr/'},SERV={en:'/services/',es:'/es/servicios/',fr:'/fr/services/'}; // cada idioma tiene su dirección (las genera seo.py)
-function setLang(l){
-  document.documentElement.lang=l;
-  document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.href='mailto:hello@ceriselabs.app?subject='+encodeURIComponent(T[l].subject));
-  document.title=T[l].title;document.querySelectorAll('[data-serv]').forEach(a=>a.href=SERV[l]);document.querySelectorAll('[data-app]').forEach(a=>a.href='https://parisbakerymap.com'+HOME[l]);
-  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);
-  document.querySelectorAll('[data-lang]').forEach(b=>b.dataset.lang===l?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
-  try{localStorage.setItem('lang',l)}catch{}
-}
-let saved;try{saved=localStorage.getItem('lang')}catch{}
-const own=location.pathname.match(/^\/(es|fr)\//)?.[1];
-setLang(own?own:T[saved]?saved:T[navigator.language.slice(0,2)]?navigator.language.slice(0,2):'en');
-document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=e=>{if(e.metaKey||e.ctrlKey)return;e.preventDefault();setLang(b.dataset.lang);history.replaceState(null,'',HOME[b.dataset.lang]+location.search)});
+await hola; // primero se pinta el título; después empieza el trabajo pesado
 
 /* Copiar la dirección, para quien no tiene el correo configurado */
 {const b=document.getElementById('copy'),s=b.querySelector('span'),a=b.querySelector('b');let w;
@@ -50,6 +33,7 @@ const canvas=document.getElementById('stage');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})}
 catch(e){document.body.classList.add('nogl');throw e}
+renderer.debug.checkShaderErrors=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&location.search.includes('errores'); // preguntar por los errores obliga a esperar a la gráfica
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.NoToneMapping;
@@ -388,7 +372,7 @@ function posePencil(p){
 const SH=.34,END=3.74+SH,SC2=2.64+SH,I=new V3(7,1.35,1.9),TR=[[1.44,1.57],[1.76,1.89],[2.06,2.19],[2.38,2.5],[2.38+SH,2.5+SH]],ACT=[[1.275,1.425],[1.585,1.745],[1.905,2.05],[2.205,2.365],[2.515,2.705],[2.515+SH,SC2]];
 const FRONT=1.2;let yawBase=-.42; // la cereza espera delante y la isla gira: lo que pasa por ella se transforma
 const worlds=createWorlds({patch,phys,phone,FW,FH,FR,lite:LITE,fontsReady:document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})});
-const spot1=new THREE.PointLight('#ff4f8a',0,4,1.8),spot2=new THREE.PointLight('#ffc56e',0,4,1.8);spot1.position.set(-.8,.8,.35);spot2.position.set(1.1,.7,.25);worlds.root.add(spot1,spot2);
+const spot1=new THREE.PointLight('#ff4f8a',0,4,1.8),spot2=new THREE.PointLight('#ffc56e',0,4,1.8);spot1.position.set(-.8,.8,.35);spot2.position.set(1.1,.7,.25);const spots=new THREE.Group();spots.matrixAutoUpdate=false;spots.add(spot1,spot2); // siempre presentes, aunque apagadas: si el número de luces cambia, la gráfica rehace todos los materiales
 const MOOD=[
  {bg:'#f7ab94',tb:'#e08f7b',so:[-6,10.5,7],sc:'#ffe2bf',si:4.6,hs:'#ffe9d8',hg:'#d98a74',hi:.95,en:.78,ri:.55},
  {bg:'#fbd27c',tb:'#f0b955',so:[-6,10.5,7],sc:'#ffeccb',si:4.4,hs:'#fff3da',hg:'#e8b45c',hi:.95,en:.66,ri:.5},
@@ -478,6 +462,7 @@ function poseIsland(p,t){
   if(z>2.64)poseLaunch(z,t);
   worlds.W[1].route=ss(seg(p,ACT[1][0]+.01,ACT[1][1]-.008));
   phone.updateWorldMatrix(true,false);worlds.root.updateWorldMatrix(false,false);
+  spots.matrix.copy(worlds.root.matrixWorld);
   worlds.tick(reduce?1:t,p);
 }
 /* Papel de la cereza en cada mundo, en coordenadas de la isla */
@@ -654,7 +639,7 @@ function shadows(p){
   if(Math.abs(p-shP)>2e-5||sun.position.distanceToSquared(shSun)>1e-4||++shN>=LEVELS[level].ev){renderer.shadowMap.needsUpdate=true;shP=p;shN=0;shSun.copy(sun.position)}
 }
 /* Ajuste automático: apunta a 60 por segundo, o a lo que permita la pantalla (30 en ahorro de batería) */
-let last=0,base=1/60,win=[],calm=30;
+let last=0,t0=0,base=1/60,win=[],calm=30;
 function adapt(dt){
   if(calm>0){calm--;return}
   if(dt>.25)return; // parón suelto: aviso del sistema, cambio de pestaña…
@@ -664,11 +649,11 @@ function adapt(dt){
 }
 function loop(ms0){
   requestAnimationFrame(loop);
-  const t=ms0/1000,raw=t-last,dt=Math.min(.1,raw),g=goal();
+  t0||=ms0;const t=(ms0-t0)/1000,raw=t-last,dt=Math.min(.1,raw),g=goal();
   still=Math.abs(g-P)<2e-5?still+raw:0;
   if(LITE&&still>2&&raw<1/40)return; // en reposo, el móvil dibuja la mitad: menos calor y batería
-  last=t;P=reduce||DEV&&window.__p!=null?g:P+(g-P)*(1-Math.exp(-dt*5.5));
-  update(P,t);shadows(P);draw(t);
+  last=t;P=reduce||DEV&&window.__p!=null?g:advance(g,dt,t);
+  warm();update(P,t);shadows(P);draw(t);
   if(still<1&&!document.hidden){adapt(raw);meter?.add(P,raw)}else{win=[];calm=Math.max(calm,8)}
 }
 /* ───────── ?medir: resumen de fluidez por escena. No envía nada a ningún sitio ───────── */
@@ -688,4 +673,43 @@ const meter=Q.has('medir')?(()=>{
 /* Ritmo real de la pantalla, medido sin dibujar nada */
 const cadence=()=>new Promise(ok=>{const a=[];let l=0;const k=n=>{if(l)a.push(n-l);l=n;a.length<24?requestAnimationFrame(k):ok(cl(a.slice(4).sort((x,y)=>x-y)[8]/1000,1/144,1/28))};requestAnimationFrame(k)});
 if(DEV)window.__dbg={scene,camera,renderer,K,flat,update,draw,A,setLevel,LITE,get level(){return level},get base(){return base}};
-renderer.compileAsync(scene,camera).then(()=>{for(const p of[2.56,2.68,2.95,3.04,3.19,3.29,3.37,3.54,3.79,3.94,4.06,.26,.5,.78,.829,.9,1,1.08,1.18,1.23,1.4,1.5,1.7,1.82,1.98,2.12,2.3,2.44,2.6,P]){update(p,0);renderer.shadowMap.needsUpdate=true;draw(0)}window.__ready=1;document.body.classList.remove('nogl');document.getElementById('loader').classList.add('done');cadence().then(b=>{base=b;requestAnimationFrame(loop)})}).catch(e=>{document.body.classList.add('nogl');console.error(e)});
+/* ───────── Arranque ─────────
+   Se enseña la primera escena en cuanto está dibujada. Las demás se preparan después, pieza a pieza y sin que se vea, mientras se lee la portada */
+scene.add(spots);scene.traverse(o=>{if(o.isLight)o.layers.enable(1)}); // la capa 1 es la de las piezas en preparación
+const programs=()=>new Promise(ok=>{const k=()=>linked()?ok():setTimeout(k,10);k()});
+const shown=()=>{const a=[];scene.traverseVisible(o=>{if(o.isMesh)a.push(o)});return a};
+const fence=()=>new Promise(ok=>{const g=renderer.getContext(),s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();const k=()=>{const r=g.clientWaitSync(s,0,0);r===g.TIMEOUT_EXPIRED?setTimeout(k,8):(g.deleteSync(s),ok())};k()});
+const AHEAD=[.26,.5,.78,.829,.9,1.18,1.23,1.5,1.82,2.12,2.44,2.52,2.56,2.62,2.68,2.77,2.86,2.95,3.19,3.29,3.37,3.54,3.72,3.79,3.94,4.06];
+const asked=new Set(),done=new Set(),kinds=new Set();let since=0,busy=false,want=0,held=0;
+const kind=o=>[o.material.id,o.castShadow,o.isInstancedMesh,!!o.geometry.index,Object.keys(o.geometry.attributes)].join();
+const key=o=>o.uuid+o.material.id; // la corona cambia de material a mitad de camino
+const known=o=>{done.add(key(o));kinds.add(kind(o))};
+const linked=()=>renderer.info.programs.every(q=>q.isReady());
+/* Si se baja muy deprisa, la cámara espera un instante a que la pieza que toca esté lista, en vez de congelarse */
+function advance(g,dt,t){
+  const q=P+(g-P)*(1-Math.exp(-dt*5.5));
+  if(AHEAD.length&&q>P&&g-P<.6&&held<.9){update(q,t);if(shown().some(o=>!done.has(key(o)))){want=q;held+=dt;return P}}
+  want=0;held=Math.max(0,held-dt);return q;
+}
+function warm(){
+  if(busy||!AHEAD.length||++since<2)return;since=0;calm=Math.max(calm,12);
+  let i=Math.max(0,AHEAD.findIndex(a=>a>P-.02));update(want||AHEAD[i],0);
+  const left=shown().filter(o=>!done.has(key(o)));
+  if(!left.length){if(want){want=0;return}AHEAD.splice(i,1);if(!AHEAD.length&&DEV)performance.mark('preparado');return}
+  const free=linked(),next=left.filter(o=>kinds.has(kind(o))).slice(0,6);
+  if(free&&!next.length){const o=left.find(o=>asked.has(kind(o)));if(o)next.push(o)}
+  // se pide el siguiente material mientras se dibuja el anterior
+  if(free){const o=left.find(o=>!asked.has(kind(o))&&!kinds.has(kind(o)));if(o){asked.add(kind(o));renderer.setRenderTarget(rtS);renderer.compile(o,camera,scene)}}
+  if(!next.length)return;
+  const cull=next.map(o=>o.frustumCulled);next.forEach(o=>{o.layers.enable(1);o.frustumCulled=false});camera.layers.set(1);
+  renderer.shadowMap.needsUpdate=true;renderer.setRenderTarget(rtS);renderer.render(scene,camera);
+  camera.layers.set(0);next.forEach((o,k)=>{o.layers.disable(1);o.frustumCulled=cull[k];known(o)});shP=-1;busy=true;fence().then(()=>busy=false);
+}
+(async()=>{
+  update(P,0);renderer.setRenderTarget(rtS);shown().forEach(o=>renderer.compile(o,camera,scene));
+  for(const[mt,rt]of[[dofM,rtD],[finM,null]]){quad.material=mt;renderer.setRenderTarget(rt);renderer.compile(qs,qc)}
+  await programs();const rate=cadence();
+  update(P,0);renderer.shadowMap.needsUpdate=true;draw(0);shown().forEach(known);await fence();
+  window.__ready=1;document.body.classList.remove('nogl');document.body.classList.add('listo');
+  base=await rate;requestAnimationFrame(loop);
+})().catch(e=>{document.body.classList.add('nogl');console.error(e)});

@@ -23,10 +23,14 @@ body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-
 #stage{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;display:block}
 #track{height:3740vh} /* 4,08 tramos: el recorrido no se alarga al añadir Asoma */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#loader{position:fixed;inset:0;z-index:5;background:#e9a594;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
-#loader i{width:34px;height:34px;border-radius:50%;background:var(--cherry);animation:drop .7s cubic-bezier(.5,0,.9,.6) infinite alternate}
-#loader.done{opacity:0;visibility:hidden}
-@keyframes drop{from{transform:translateY(-46px)}to{transform:translateY(14px) scale(1.12,.88)}}
+#poster{position:fixed;top:0;left:0;z-index:1;width:100%;height:100vh;height:100lvh;background:#f2a58d;transition:opacity .9s ease,visibility .9s}
+#poster::before{content:"";position:absolute;inset:0;background:url(/assets/portada-ancha.webp) 70% 50%/cover;opacity:0;transition:opacity .35s ease}
+.foto #poster::before{opacity:1}
+#loader{position:fixed;z-index:5;right:clamp(20px,4vw,64px);bottom:34px;width:14px;height:34px;transition:opacity .5s ease,visibility .5s}
+#loader i{position:absolute;left:0;bottom:0;width:14px;height:14px;border-radius:50%;background:var(--cherry);animation:drop .7s cubic-bezier(.5,0,.9,.6) infinite alternate}
+.listo #poster,.listo #loader{opacity:0;visibility:hidden}
+.hola .c1{opacity:1;visibility:visible}
+@keyframes drop{from{transform:translateY(-18px)}to{transform:translateY(2px) scale(1.12,.88)}}
 header{position:fixed;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:26px clamp(20px,4vw,64px)}
 .brand{font-weight:800;font-size:22px;letter-spacing:-.03em;color:inherit;text-decoration:none;margin-right:auto}
 .langs{display:flex}
@@ -50,6 +54,7 @@ body.dark header .cta{background:var(--cream);color:var(--ink)}
 @keyframes nod{50%{transform:translateY(6px)}}
 @media (min-aspect-ratio:1/1){.chap.c4{bottom:18vh}}
 @media (max-aspect-ratio:1/1){
+  #poster::before{background-image:url(/assets/portada-media.webp);background-position:50% 50%}
   .chap{width:auto;right:20px;bottom:calc(28px + env(safe-area-inset-bottom))}
   .chap p{margin-top:14px}.hint{margin-top:16px}
   header{padding:16px 20px;gap:10px}.cta{padding:12px 16px;font-size:14px}.langs a{min-width:34px}
@@ -60,7 +65,7 @@ body.dark header .cta{background:var(--cream);color:var(--ink)}
 body.nogl{background:#e9a594}
 body.nogl .c9{color:var(--ink)}
 body.nogl .chap{position:static;opacity:1;visibility:visible;width:auto;padding:90px 24px 0;color:var(--ink)}
-body.nogl #track,body.nogl #loader{display:none}
+body.nogl #track,body.nogl #poster,body.nogl #loader{display:none}
 .proj{display:flex;align-items:center;gap:14px;margin-bottom:22px;line-height:1.2}
 .proj img{border-radius:12px;display:block}
 .proj b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
@@ -75,3 +80,4 @@ body.nogl #track,body.nogl #loader{display:none}
 header .cta{transition:background .2s,opacity .35s,visibility .35s}body.end header .cta{opacity:0;visibility:hidden}
 @media (min-aspect-ratio:1/1){.chap.c3 h2{max-width:4em}}
 .chap small.more{margin-top:8px;opacity:1}.chap small a{pointer-events:auto;color:inherit;font-weight:600;text-underline-offset:4px}
+@media (max-aspect-ratio:3/5){#poster::before{background-image:url(/assets/portada-alta.webp)}}
