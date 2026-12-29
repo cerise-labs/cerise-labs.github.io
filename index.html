@@ -3,24 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cerise Labs — Small apps, sweet ideas</title>
-<meta name="description" content="Cerise Labs designs and builds custom iPhone and Android apps: friendly, multilingual, map-based and published on the stores.">
+<!--seo--><title>Custom iPhone and Android app development | Cerise Labs</title>
+<meta name="description" content="Cerise Labs designs and builds custom iPhone and Android apps: friendly, multilingual, with maps, and published on the stores. Free first chat.">
 <link rel="canonical" href="https://ceriselabs.app/">
-<link rel="icon" href="assets/cerise.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="https://ceriselabs.app/">
+<link rel="alternate" hreflang="es" href="https://ceriselabs.app/es/">
+<link rel="alternate" hreflang="fr" href="https://ceriselabs.app/fr/">
+<link rel="alternate" hreflang="x-default" href="https://ceriselabs.app/">
+<link rel="icon" href="/assets/cerise.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/logo.png">
 <meta name="theme-color" content="#e9a594">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cerise Labs">
+<meta property="og:locale" content="en_GB">
 <meta property="og:url" content="https://ceriselabs.app/">
-<meta property="og:title" content="Cerise Labs — Small apps, sweet ideas">
-<meta property="og:description" content="Custom iPhone and Android apps, from the first sketch to the App Store and Google Play.">
+<meta property="og:title" content="Custom iPhone and Android app development | Cerise Labs">
+<meta property="og:description" content="Cerise Labs designs and builds custom iPhone and Android apps: friendly, multilingual, with maps, and published on the stores. Free first chat.">
 <meta property="og:image" content="https://ceriselabs.app/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
-<noscript><link rel="stylesheet" href="noscript.css"></noscript>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://ceriselabs.app/#org", "name": "Cerise Labs", "url": "https://ceriselabs.app/", "logo": "https://ceriselabs.app/assets/logo.png", "email": "hello@ceriselabs.app", "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": "hello@ceriselabs.app", "availableLanguage": ["es", "en", "fr"]}}, {"@type": "WebSite", "@id": "https://ceriselabs.app/#site", "name": "Cerise Labs", "url": "https://ceriselabs.app/", "publisher": {"@id": "https://ceriselabs.app/#org"}, "inLanguage": ["en", "es", "fr"]}]}</script><!--/seo-->
+<link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css?v=8">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/"}}</script>
+<noscript><link rel="stylesheet" href="/noscript.css"></noscript>
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -29,7 +36,7 @@
 <header>
   <a class="brand" href="#">Cerise Labs</a>
   <div class="langs" role="group" aria-label="Language">
-    <button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button>
+    <a data-lang="fr" lang="fr" hreflang="fr" href="/fr/">FR</a><a data-lang="en" lang="en" hreflang="en" href="/">EN</a><a data-lang="es" lang="es" hreflang="es" href="/es/">ES</a>
   </div>
   <a class="cta" href="mailto:hello@ceriselabs.app" data-t="cta">Tell us your idea</a>
 </header>
@@ -44,14 +51,14 @@
   <section class="chap c7" data-in="1.555" data-out="1.84"><h2 data-t="h7">Your neighbourhood, on a map.</h2><p data-t="p7">Custom maps, walking routes and a gentle alert when someone passes a place that matters.</p></section>
   <section class="chap c8" data-in="1.875" data-out="2.105"><h2 data-t="h8">A museum that speaks your language.</h2><p data-t="p8">Apps for tourists and international visitors, in every language you need.</p></section>
   <section class="chap c9" data-in="2.17" data-out="2.395"><h2 data-t="h9">Your event, always at hand.</h2><p data-t="p9">The programme, the map and the alerts for your festival, on every visitor’s phone.</p></section>
-  <section class="chap cA" data-in="2.475" data-out="2.8"><div class="proj"><img src="assets/asoma-icon.jpg" alt="" width="52" height="52"><div><b>Asoma</b><span data-t="by">An app by Cerise Labs</span></div></div><h2 data-t="hA">You’re far away. Your photo isn’t.</h2><p data-t="pA">Take a photo and it appears in the frame of the people you love most. They don’t have to touch a thing. And if they love it, a heart comes back to you.</p></section>
-  <section class="chap c10" data-in="2.835" data-out="3.03"><div class="proj"><img src="assets/miette-icon.png" alt="" width="52" height="52"><div><b>Paris Bakery Map</b><span data-t="by">An app by Cerise Labs</span></div></div><h2 data-t="h10">Paris, crumb by crumb.</h2><p data-t="p10">The award-winning breads and pastries of Paris, all on one map. In 8 languages, with two mascots that make you hungry.</p><div class="acts"><a class="cta" href="https://ceriselabs.app/miette/" target="_blank" rel="noopener" data-t="see">See Paris Bakery Map</a></div></section>
+  <section class="chap cA" data-in="2.475" data-out="2.8"><div class="proj"><img src="/assets/asoma-icon.jpg" alt="" width="52" height="52"><div><b>Asoma</b><span data-t="by">An app by Cerise Labs</span></div></div><h2 data-t="hA">You’re far away. Your photo isn’t.</h2><p data-t="pA">Take a photo and it appears in the frame of the people you love most. They don’t have to touch a thing. And if they love it, a heart comes back to you.</p></section>
+  <section class="chap c10" data-in="2.835" data-out="3.03"><div class="proj"><img src="/assets/miette-icon.png" alt="" width="52" height="52"><div><b>Paris Bakery Map</b><span data-t="by">An app by Cerise Labs</span></div></div><h2 data-t="h10">Paris, crumb by crumb.</h2><p data-t="p10">The award-winning breads and pastries of Paris, all on one map. In 8 languages, with two mascots that make you hungry.</p><div class="acts"><a class="cta" href="https://ceriselabs.app/miette/" data-t="see">See Paris Bakery Map</a></div></section>
   <section class="chap c11" data-in="3.065" data-out="3.27"><h2 data-t="h11">Ready for lift-off.</h2><p data-t="p11">Store listings, screenshots, privacy forms and review: Cerise Labs takes your app all the way to the App Store and Google Play.</p></section>
   <section class="chap c12" data-in="3.44" data-out="3.73"><h2 data-t="h12">And we help it keep growing.</h2><p data-t="p12">New phones, new system versions, new ideas: your app keeps working and keeps growing.</p></section>
-  <section class="chap c13" data-in="3.885" data-out="9"><h2 data-t="h13">And yours?</h2><p data-t="p13">The next coffee is with you. The first chat is free, with no commitment, and we usually answer within two days.</p><div class="acts"><a class="cta big" href="mailto:hello@ceriselabs.app" data-t="cta">Tell us your idea</a><button type="button" class="mail" id="copy" aria-live="polite"><span data-t="copy">or write to us at</span> <b>hello@ceriselabs.app</b></button></div><small data-t="foot">© 2026 Cerise Labs · Made with patience, coffee and cherries.</small></section>
+  <section class="chap c13" data-in="3.885" data-out="9"><h2 data-t="h13">And yours?</h2><p data-t="p13">The next coffee is with you. The first chat is free, with no commitment, and we usually answer within two days.</p><div class="acts"><a class="cta big" href="mailto:hello@ceriselabs.app" data-t="cta">Tell us your idea</a><button type="button" class="mail" id="copy" aria-live="polite"><span data-t="copy">or write to us at</span> <b>hello@ceriselabs.app</b></button></div><small data-t="foot">© 2026 Cerise Labs · Made with patience, coffee and cherries.</small><small class="more"><a data-serv href="/services/" data-t="serv">Services</a></small></section>
 </main>
 <div id="track" aria-hidden="true"></div>
 <script>setTimeout(()=>window.__ready||document.body.classList.add("nogl"),25000)</script>
-<script type="module" onerror="document.body.classList.add('nogl')" src="main.js?v=7"></script>
+<script type="module" onerror="document.body.classList.add('nogl')" src="/main.js?v=8"></script>
 </body>
 </html>

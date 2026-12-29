@@ -351,8 +351,8 @@ export function createWorlds({patch,phys,phone,FW,FH,FR,fontsReady,lite}){
         const geo=new THREE.PlaneGeometry(h*W0/H0,h).translate(0,h/2+.01,0),mf=phys({map:tf,alphaTest:.5,roughness:.6,side:2,emissive:'#fff',emissiveMap:tf,emissiveIntensity:.16}),mb=phys({map:tb,alphaTest:.5,roughness:.8,side:2});
         for(let i=0;i<7;i++){const m=new THREE.Mesh(geo,i?mb:mf);m.position.z=-i*.007;m.castShadow=m.receiveShadow=true;g.add(m)}
         const b=new THREE.Mesh(box(h*.42,.035,.2,.015),phys({color:'#fffaf2',roughness:.5}));b.position.z=-.02;b.castShadow=b.receiveShadow=true;g.add(b)};im.src=src};
-    standee('assets/gustave.png',1.42,.72,-.2,.05,.05);standee('assets/miette.png',1.08,-.35,.22,.16,.02);
-    const k=new Kit();k.add(slab(.5,.5,.115,.09,.02,16),'#fffaf2');const tile=k.mesh(fixed(.1)),ic=L.load('assets/miette-icon.png');ic.colorSpace=THREE.SRGBColorSpace;ic.anisotropy=8;
+    standee('/assets/gustave.webp',1.42,.72,-.2,.05,.05);standee('/assets/miette.webp',1.08,-.35,.22,.16,.02);
+    const k=new Kit();k.add(slab(.5,.5,.115,.09,.02,16),'#fffaf2');const tile=k.mesh(fixed(.1)),ic=L.load('/assets/miette-icon.png');ic.colorSpace=THREE.SRGBColorSpace;ic.anisotropy=8;
     const sg=new THREE.ShapeGeometry(shape(.46,.46,.1),16),sp=sg.attributes.position,su=sg.attributes.uv;for(let i=0;i<sp.count;i++)su.setXY(i,sp.getX(i)/.46+.5,sp.getY(i)/.46+.5);
     const f=new THREE.Mesh(sg,phys({map:ic,roughness:.35,clearcoat:.8,emissive:'#fff',emissiveMap:ic,emissiveIntensity:.15}));f.position.z=.0915;tile.add(f);w.g.add(tile);
     w.tick=t=>{items.forEach(o=>{o.g.scale.setScalar(pop(w.u,o.x,o.z,o.d));o.g.rotation.z=.025*Math.sin(t*1.4+o.x*3)});tile.position.set(-1.38,1.2+.03*Math.sin(t*1.2),.12);tile.rotation.set(0,.06+.12*Math.sin(t*.6),0);tile.scale.setScalar(pop(w.u,-1.38,.12,.05))}}

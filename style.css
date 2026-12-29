@@ -4,7 +4,7 @@
   font-weight: 400 800;
   font-stretch: 75% 100%;
   font-display: swap;
-  src: url(fonts/bricolage-latin-ext.woff2) format('woff2');
+  src: url(/fonts/bricolage-latin-ext.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -13,7 +13,7 @@
   font-weight: 400 800;
   font-stretch: 75% 100%;
   font-display: swap;
-  src: url(fonts/bricolage-latin.woff2) format('woff2');
+  src: url(/fonts/bricolage-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root{--ink:#3b0a14;--cream:#fff4e8;--cherry:#a5122c}
@@ -30,14 +30,14 @@ body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-
 header{position:fixed;z-index:3;inset:0 0 auto;display:flex;align-items:center;gap:22px;padding:26px clamp(20px,4vw,64px)}
 .brand{font-weight:800;font-size:22px;letter-spacing:-.03em;color:inherit;text-decoration:none;margin-right:auto}
 .langs{display:flex}
-.langs button{all:unset;cursor:pointer;min-width:38px;min-height:44px;text-align:center;font-size:14px;font-weight:600;opacity:.62}
-.langs button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.langs a{color:inherit;text-decoration:none;line-height:44px;cursor:pointer;min-width:38px;min-height:44px;text-align:center;font-size:14px;font-weight:600;opacity:.62}
+.langs a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .cta{background:var(--ink);color:var(--cream);text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:99px;transition:background .2s}
 .cta:hover{background:var(--cherry)}
 :focus-visible{outline:3px solid var(--ink)!important;outline-offset:3px}
 header,.chap{transition:color .5s}
 .langs{border-radius:99px;padding:0 8px;transition:background .4s}
-body.busy .langs{background:rgba(255,244,232,.92)}body.busy .langs button{opacity:.8}body.busy .langs button[aria-pressed=true]{opacity:1}
+body.busy .langs{background:rgba(255,244,232,.92)}body.busy .langs a{opacity:.8}body.busy .langs a[aria-current]{opacity:1}
 body.dark header,.c9{color:var(--cream)}
 body.dark header .cta{background:var(--cream);color:var(--ink)}
 .chap{position:fixed;z-index:2;left:clamp(20px,4vw,64px);bottom:clamp(40px,8vh,90px);width:min(44vw,680px);pointer-events:none;opacity:0;visibility:hidden}
@@ -52,7 +52,7 @@ body.dark header .cta{background:var(--cream);color:var(--ink)}
 @media (max-aspect-ratio:1/1){
   .chap{width:auto;right:20px;bottom:calc(28px + env(safe-area-inset-bottom))}
   .chap p{margin-top:14px}.hint{margin-top:16px}
-  header{padding:16px 20px;gap:10px}.cta{padding:12px 16px;font-size:14px}.langs button{min-width:34px}
+  header{padding:16px 20px;gap:10px}.cta{padding:12px 16px;font-size:14px}.langs a{min-width:34px}
 }
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.acts .cta{pointer-events:auto}.acts{align-items:center}.acts .big{font-size:17px;padding:17px 28px}.acts .mail{appearance:none;background:none;border:0;font-family:inherit;cursor:pointer;pointer-events:auto;color:inherit;font-weight:600;font-size:17px;padding:12px 8px;text-underline-offset:5px;text-decoration-thickness:2px}.acts .mail:hover{color:var(--cherry)}.chap small{display:block;margin-top:30px;font-size:14px;font-weight:500;opacity:.8}
 @media (max-width:480px){header .cta{display:none}.acts{margin-top:16px}.acts .big{font-size:16px;padding:15px 22px}.acts .mail{font-size:15px;padding-left:2px}.chap small{margin-top:14px;font-size:12px}}
@@ -74,3 +74,4 @@ body.nogl #track,body.nogl #loader{display:none}
 .acts .mail{font-size:15px;font-weight:500}.acts .mail b{font-weight:600;text-decoration:underline;text-underline-offset:4px}
 header .cta{transition:background .2s,opacity .35s,visibility .35s}body.end header .cta{opacity:0;visibility:hidden}
 @media (min-aspect-ratio:1/1){.chap.c3 h2{max-width:4em}}
+.chap small.more{margin-top:8px;opacity:1}.chap small a{pointer-events:auto;color:inherit;font-weight:600;text-underline-offset:4px}
