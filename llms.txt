@@ -1,0 +1,27 @@
+# Cerise Labs
+
+> Cerise Labs designs and builds apps made to measure: simple, attractive and made for the people who will use them.
+
+- Contact: hello@ceriselabs.app (English, Spanish, French). The first chat is free, with no commitment, and we usually answer within two days.
+- A good fit for: Bakeries, cafés and restaurants; City guides and walking tours; Museums and tourism; Festivals and events; Associations and local communities; Small brands and shops; Your own app idea.
+
+## Services
+
+- Custom apps: iPhone and Android apps tailored to your idea, your shop or your event: simple to use, pleasant to open.
+- Maps and places: Custom maps, walking routes, and a gentle alert when your users pass close to a place that matters.
+- Design and mascots: A soft, recognisable look: colours, icons and an illustrated character that gives your app a personality.
+- Many languages: Apps ready for tourists and international users, in as many languages as you need.
+- Store publishing: Store listings, screenshots, privacy forms and review: Cerise Labs takes your app all the way to the App Store and Google Play.
+- Care and updates: New phones, new system versions, new ideas: your app keeps working and keeps growing.
+
+Details: [Custom app development for iPhone and Android](https://ceriselabs.app/services/)
+
+## Projects
+
+- [Paris Bakery Map](https://ceriselabs.app/paris-bakery-map/): A travel app for iPhone and Android that leads you, on foot, to the bakeries that win the contests in Paris. The website is already open. The app is coming soon to the App Store and Google Play. It will be free, with no account and no banners.
+- [Asoma](https://ceriselabs.app/asoma/): An iPhone app and a digital frame that talk to each other, for families who live far apart. Asoma works on iPhone and on an Android digital frame. It is a private project: people join by invitation and it is not in the stores.
+
+## Other languages
+
+- [Español](https://ceriselabs.app/es/)
+- [Français](https://ceriselabs.app/fr/)
