@@ -47,3 +47,4 @@ h1.long{font-size:clamp(40px,6.6vw,78px)}.text{font-size:20px;max-width:36em;mar
 @media (max-width:480px){header{gap:6px!important}.brand{font-size:20px}.menu summary{padding:0 2px}.menu div{right:-60px}header .langs{padding:0}header .langs a{min-width:30px}}
 .brand{white-space:nowrap}@media (max-width:660px){header .cta{display:none}}
 @media (max-width:350px){header{padding-left:14px!important;padding-right:14px!important}.brand{font-size:18px}.menu summary{font-size:14px}header .langs a{min-width:26px;font-size:13px}}
+.copy{background:#fff4e8;border-radius:28px;padding:clamp(20px,4vw,40px)}.copy p{margin:0;padding:12px 0 22px;border-bottom:2px solid #3b0a1426;font-weight:600}.copy p:last-child{border:0;padding-bottom:0}.more{margin-top:36px}

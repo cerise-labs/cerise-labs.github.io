@@ -15,6 +15,7 @@
 - Care and updates: New phones, new system versions, new ideas: your app keeps working and keeps growing.
 
 Details: [Custom app development for iPhone and Android](https://ceriselabs.app/services/)
+Guide: [What to prepare before commissioning an app](https://ceriselabs.app/prepare-your-app-project/): A simple guide in 9 points: goal, users, first version, languages, content, privacy, store accounts and dates. With a message ready to copy.
 
 ## Projects
 
